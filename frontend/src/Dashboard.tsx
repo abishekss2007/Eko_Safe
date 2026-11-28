@@ -1,8 +1,10 @@
-import { Clock, History, Home, Leaf, MapPin, PhoneCall, PlayCircle, Plus, ShieldCheck, Sparkles, TrainFront, Wind } from "lucide-react";
+import { Bot, Clock, History, Home, Leaf, MapPin, MessageCircleQuestion, PhoneCall, PlayCircle, ShieldCheck, Sparkles, TrainFront, UsersRound, Wind } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AirDashboard } from "./components/AirDashboard";
+import { AssistantChat } from "./components/AssistantChat";
 import { BestWindowChart } from "./components/BestWindowChart";
 import { CivicDrafter } from "./components/CivicDrafter";
+import { CommunityPanel } from "./components/CommunityPanel";
 import { CommutePlanner } from "./components/CommutePlanner";
 import { AccountMenu } from "./components/AccountMenu";
 import { DateStrip, DayView } from "./components/DayPicker";
@@ -14,7 +16,9 @@ import { HouseholdEditor } from "./components/HouseholdEditor";
 import { ImpactTracker } from "./components/ImpactTracker";
 import { InstallButton } from "./components/InstallButton";
 import { IndoorPlanner } from "./components/IndoorPlanner";
+import { LifestyleForm } from "./components/LifestyleForm";
 import { LocationBar, QUICK_PICKS } from "./components/LocationBar";
+import { RoutineCard } from "./components/RoutineCard";
 import { Section } from "./components/Section";
 import { ShieldResults } from "./components/ShieldResults";
 import { SosPanel } from "./components/SosPanel";
@@ -26,17 +30,18 @@ import { useDemo } from "./hooks/useDemo";
 import { useFamily } from "./hooks/useFamily";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useSmogNotification } from "./hooks/useSmogNotification";
-import { fetchAir, fetchDemoShield, fetchPlan, fetchShield } from "./lib/api";
+import { fetchAir, fetchDemoShield, fetchPlan, fetchRoutine, fetchShield } from "./lib/api";
 import { useAuth } from "./lib/auth";
 import { fmt, pretty } from "./lib/format";
 import { tokenize, untokenize, type Household } from "./lib/household";
 import { parseImpact, today, type ImpactEntry } from "./lib/impact";
 import { LANGUAGES, useLanguage } from "./lib/language";
+import { DEFAULT_LIFESTYLE, isCustomized, parseLifestyle } from "./lib/lifestyle";
 import { isAlertLevel } from "./lib/naqi";
 import { Link } from "./lib/router";
 import { ThemeToggle } from "./lib/theme";
 import { speak, stopSpeaking } from "./lib/speech";
-import type { AirReport, Language, Place } from "./types";
+import type { AirReport, Language, Lifestyle, Place } from "./types";
 
 // Indian emergency lines, kept client-side so SOS works offline (source: assumptions.json).
 const AMBULANCE = "108";
@@ -74,11 +79,12 @@ const SAVE_STATUS = {
 
 const VIEWS = [
   { id: "today", label: "Today", title: "Today", Icon: Sparkles },
+  { id: "ask", label: "Ask AI", title: "Ask SaansSafe AI", Icon: Bot },
   { id: "family", label: "Family", title: "Family & SOS", Icon: ShieldCheck },
   { id: "history", label: "History", title: "Weather and air history", Icon: History },
   { id: "commute", label: "Commute", title: "Cleaner commute", Icon: TrainFront },
-  { id: "home", label: "Home air", title: "Clean air at home", Icon: Home },
-  { id: "impact", label: "Impact", title: "Your impact", Icon: Leaf },
+  { id: "home", label: "Home air", short: "Home", title: "Clean air at home", Icon: Home },
+  { id: "impact", label: "Community", short: "Together", title: "Community and impact", Icon: UsersRound },
 ] as const;
 type View = (typeof VIEWS)[number]["id"];
 
@@ -96,6 +102,10 @@ const VIEW_FOR: Record<string, View> = {
   history: "history",
   records: "history",
   impact: "impact",
+  community: "impact",
+  ask: "ask",
+  assistant: "ask",
+  routine: "ask",
 };
 
 function viewFromHash(): View {
@@ -130,6 +140,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
   const signedIn = Boolean(user);
   const family = useFamily(user ? user.id : null);
   const [impact, setImpact] = useLocalStorage<ImpactEntry[]>("saanssafe.impact", parseImpact, []);
+  const [lifestyle, setLifestyle] = useLocalStorage<Lifestyle>("saanssafe.lifestyle", parseLifestyle, DEFAULT_LIFESTYLE);
   const [simulate, setSimulate] = useState(false);
   const [demoCommute, setDemoCommute] = useState(0);
   const [demoFamily, setDemoFamily] = useState(false);
@@ -154,6 +165,11 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
   const shield = useAsync(payload.length ? `${familyKey}|${guestDemo}` : null, (signal) =>
     guestDemo ? fetchDemoShield(context, signal) : fetchShield({ ...context, members: payload }, signal),
   );
+
+  // The routine loads once the Ask view has been opened, then follows place, language and lifestyle.
+  const [askOpened, setAskOpened] = useState(false);
+  const routineKey = useDebounced(`${airKey}|${language}|${JSON.stringify(lifestyle)}`, 600);
+  const routine = useAsync(askOpened ? routineKey : null, (signal) => fetchRoutine({ ...context, lifestyle }, signal));
 
   const result = payload.length ? shield.data : null;
   const report = result?.air ?? air.data;
@@ -216,17 +232,14 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
     window.setTimeout(() => {
       const target = (focusId && document.getElementById(focusId)) || viewRefs.current[next];
       target?.focus({ preventScroll: true });
-      if (focusId) target?.scrollIntoView({ block: "start" });
+      if (focusId) target?.scrollIntoView?.({ block: "start" });
       else window.scrollTo?.({ top: 0 });
     }, 0);
   };
   const current = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
-  // The round middle button: back to Today, then straight into the place search.
-  const findPlace = () => {
-    setPicked({ place: placeKey, day: null });
-    openView("today", "place-card");
-    window.setTimeout(() => document.querySelector<HTMLInputElement>("#place-card input[role='combobox']")?.focus(), 0);
-  };
+  if (view === "ask" && !askOpened) setAskOpened(true);
+  // The round middle button on phones opens the AI assistant.
+  const openAsk = () => openView("ask", "assistant-input");
   const pickedDay = picked.place === placeKey && !demo.active ? picked.day : null;
   const pickDay = (day: string | null) => setPicked({ place: placeKey, day });
 
@@ -250,22 +263,25 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
           SaansSafe
         </Link>
         <ul className="relative mx-auto grid max-w-xl grid-cols-7 items-end px-1 pb-1 lg:pb-0 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-0">
-          {VIEWS.map(({ id, label, Icon }, i) => {
+          {VIEWS.map((v, i) => {
+            const { id, label, Icon } = v;
+            const short = "short" in v ? v.short : null;
             const active = view === id;
             return [
-              i === 3 && (
-                <li key="find" className="flex justify-center lg:hidden">
+              i === 4 && (
+                <li key="ask-fab" className="flex justify-center lg:hidden">
                   <button
                     type="button"
-                    onClick={findPlace}
+                    onClick={openAsk}
+                    aria-current={active ? "page" : undefined}
                     className="float-bob -mt-8 mb-2 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#f5f5f9] to-[#dadfe7] text-iris shadow-[0_8px_20px_rgba(0,0,0,0.35),inset_0_2px_0_rgba(255,255,255,0.9)] ring-[3px] ring-white/40 transition active:scale-95"
                   >
-                    <Plus aria-hidden="true" size={30} strokeWidth={2.5} />
-                    <span className="sr-only">Find a place</span>
+                    <Bot aria-hidden="true" size={30} strokeWidth={2.25} />
+                    <span className="sr-only">Ask SaansSafe AI</span>
                   </button>
                 </li>
               ),
-              <li key={id}>
+              <li key={id} className={id === "ask" ? "hidden lg:block" : undefined}>
                 <button
                   type="button"
                   aria-current={active ? "page" : undefined}
@@ -279,7 +295,14 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
                   >
                     <Icon aria-hidden="true" size={20} />
                   </span>
-                  {label}
+                  {short ? (
+                    <>
+                      <span className="lg:hidden">{short}</span>
+                      <span className="hidden lg:inline">{label}</span>
+                    </>
+                  ) : (
+                    label
+                  )}
                 </button>
               </li>,
             ];
@@ -429,6 +452,22 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
                     </p>
                   )}
                 </Section>
+                <section aria-labelledby="ask-teaser-title" className="card p-5">
+                  <h2 id="ask-teaser-title" className="mb-2 flex items-center gap-2 text-lg font-semibold text-slate-950">
+                    <Bot aria-hidden="true" size={20} className="text-iris" /> Ask SaansSafe AI
+                  </h2>
+                  <p className="mb-3 text-slate-700">
+                    Personal answers for your place, family and lifestyle, with the impact of every choice.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" className="btn-primary" onClick={openAsk}>
+                      <MessageCircleQuestion aria-hidden="true" size={18} /> Ask a question
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={() => openView("ask", "routine-panel-title")}>
+                      <Leaf aria-hidden="true" size={18} /> My low-emission routine
+                    </button>
+                  </div>
+                </section>
                 {report && (
                   <Section id="window" title="Best time to go outside" icon={<Clock aria-hidden="true" />}>
                     <BestWindowChart forecast={report.forecast} window={report.best_window} />
@@ -436,6 +475,44 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
                 )}
               </div>
             </div>
+          </div>
+
+          <div
+            hidden={view !== "ask"}
+            ref={(el) => {
+              viewRefs.current.ask = el;
+            }}
+            role="region"
+            tabIndex={-1}
+            aria-label="Ask SaansSafe AI"
+            id="ask"
+            className={`view-enter ${view === "ask" ? "grid" : "hidden"} gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start`}
+          >
+            <Section
+              id="assistant-panel"
+              title="Ask SaansSafe AI"
+              description={`A Gemini-powered assistant for ${place.name}: routines, indoor air, cleaner travel and greener choices, with the impact of each.`}
+              icon={<MessageCircleQuestion aria-hidden="true" />}
+            >
+              <AssistantChat
+                context={context}
+                placeName={place.name}
+                lifestyle={isCustomized(lifestyle) ? lifestyle : null}
+                members={guestDemo || !signedIn ? [] : payload}
+                show={show}
+              />
+            </Section>
+            <Section
+              id="routine-panel"
+              title="Your low-emission routine"
+              description="Tailored to your day: when to go out, indoor hacks and sustainable switches, with weekly impact."
+              icon={<Leaf aria-hidden="true" />}
+            >
+              <div className="space-y-4">
+                <LifestyleForm value={lifestyle} onChange={setLifestyle} />
+                <RoutineCard data={routine.data} loading={routine.loading} error={routine.error} />
+              </div>
+            </Section>
           </div>
 
           <div
@@ -601,6 +678,20 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
             id="impact"
             className="view-enter space-y-6"
           >
+            <Section
+              id="community-panel"
+              title="Your clean-air community"
+              description="A circle for your society, street or school: one shared alert, an AI bulletin and pledges that add up."
+              icon={<UsersRound aria-hidden="true" />}
+            >
+              <CommunityPanel
+                signedIn={signedIn}
+                userId={user ? user.id : null}
+                place={place}
+                language={language}
+                simulate={simulate}
+              />
+            </Section>
             <Section id="impact-panel" title="Your clean-air impact" icon={<Leaf aria-hidden="true" />}>
               <ImpactTracker entries={impact} onChange={setImpact} />
             </Section>

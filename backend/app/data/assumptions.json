@@ -412,5 +412,47 @@
       "Very Poor",
       "Severe"
     ]
+  },
+  "lifestyle": {
+    "source": "Personal routine rules. Weekly savings reuse the commute engine's dose and CO2 factors (see 'commute') for two trips a day on the commute days the family enters.",
+    "trips_per_day": 2,
+    "diesel_co2_kg_per_litre": 2.68,
+    "diesel_source": "Diesel combustion emits about 2.68 kg CO2 per litre (IPCC 2006 Guidelines, Vol. 2, Table 3.2.1 default factor, converted with diesel density 0.84 kg/l). Treat as indicative.",
+    "generator_litres_per_hour": 0.8,
+    "generator_source": "Typical fuel use of a small 5 kVA diesel generator at about 50% load, from manufacturers' published consumption charts. Treat as indicative.",
+    "exercise_rule": "Moderate exercise doubles breathing (0.72 to 1.56 m3/h, US EPA Exposure Factors Handbook Table 6-2), so outdoor exercise is moved into the cleanest window, or indoors on stay-in days."
+  },
+  "community": {
+    "source": "Community pledges are counted, not converted, except shared trips, which use the commute engine's per-passenger CO2 factors.",
+    "assumed_trip_km": 10,
+    "max_communities_per_user": 5,
+    "actions": [
+      {
+        "id": "shared_trip",
+        "title": "Took the metro, bus or a carpool instead of driving alone",
+        "from_mode": "car_petrol_solo",
+        "to_mode": "metro"
+      },
+      {
+        "id": "no_burning",
+        "title": "No burning of leaves, garbage or wood today"
+      },
+      {
+        "id": "engine_off",
+        "title": "Switched the engine off at red lights and while waiting"
+      },
+      {
+        "id": "wet_sweep",
+        "title": "Wet-swept the common area instead of dry sweeping"
+      },
+      {
+        "id": "check_neighbour",
+        "title": "Checked on an elderly or asthmatic neighbour"
+      },
+      {
+        "id": "report_burning",
+        "title": "Reported open burning or dust to the ward office"
+      }
+    ]
   }
 }

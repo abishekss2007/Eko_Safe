@@ -1,5 +1,11 @@
 import type {
   AirReport,
+  AssistantRequest,
+  AssistantResponse,
+  CommunityDetail,
+  CommunitySummary,
+  Lifestyle,
+  RoutineResponse,
   CivicRequest,
   CivicResponse,
   CommuteRequest,
@@ -11,6 +17,7 @@ import type {
   HouseholdDto,
   IndoorRequest,
   IndoorResponse,
+  Language,
   PlanRequest,
   PlanResponse,
   ShieldRequest,
@@ -112,6 +119,33 @@ export const fetchPlan = (body: PlanRequest, signal?: AbortSignal) => post<PlanR
 export const fetchIndoor = (body: IndoorRequest) => post<IndoorResponse>("/api/indoor", body);
 export const fetchCommute = (body: CommuteRequest) => post<CommuteResponse>("/api/commute", body);
 export const fetchCivic = (body: CivicRequest) => post<CivicResponse>("/api/civic", body);
+
+export const fetchRoutine = (
+  body: { latitude: number; longitude: number; simulate: boolean; language: Language; lifestyle: Lifestyle },
+  signal?: AbortSignal,
+) => post<RoutineResponse>("/api/routine", body, signal);
+export const askAssistant = (body: AssistantRequest) => post<AssistantResponse>("/api/assistant", body);
+
+/** Neighbourhood circles. Guests get a 401: communities need an account. */
+export const fetchCommunities = (signal?: AbortSignal) => request<CommunitySummary[]>("/api/communities", { signal });
+export const createCommunity = (body: { name: string; place_name: string; latitude: number; longitude: number }) =>
+  post<CommunitySummary>("/api/communities", body);
+export const joinCommunity = (code: string) => post<CommunitySummary>("/api/communities/join", { code });
+export function fetchCommunity(id: number, language: Language, simulate: boolean, signal?: AbortSignal) {
+  const params = new URLSearchParams({ language, simulate: String(simulate) });
+  return request<CommunityDetail>(`/api/communities/${id}?${params}`, { signal });
+}
+async function send(path: string, method: "PUT" | "DELETE", body?: unknown): Promise<void> {
+  const response = await fetch(path, {
+    method,
+    headers: body ? { "Content-Type": "application/json" } : {},
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
+}
+export const pledge = (id: number, body: { action_id: string; day: string; done: boolean }) =>
+  send(`/api/communities/${id}/pledges`, "PUT", body);
+export const leaveCommunity = (id: number) => send(`/api/communities/${id}/membership`, "DELETE");
 
 export interface Account {
   id: number;

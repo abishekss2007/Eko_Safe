@@ -15,11 +15,13 @@ from starlette.responses import Response
 from starlette.types import Scope
 
 from app.config import Settings, get_settings
-from app.routers import air, auth, family, health, history, planner, relay, shield
+from app.routers import air, assistant, auth, community, family, health, history, planner, relay, shield
 from app.schemas.auth import DemoAccount
 from app.security import BodySizeLimitMiddleware, RelayMiddleware, SecurityHeadersMiddleware, limiter
 from app.services.air_service import AirService, UpstreamError
+from app.services.assistant_service import AssistantService
 from app.services.auth_service import AuthService
+from app.services.community_service import CommunityService
 from app.services.database import open_database
 from app.services.family_service import FamilyService
 from app.services.gemini_service import NarrativeModel, build_narrative_model
@@ -74,12 +76,15 @@ def create_app(
         app.state.history_service = history_service
         app.state.shield_service = ShieldService(air_service, narrator)
         app.state.planner_service = PlannerService(air_service, narrator)
+        app.state.assistant_service = AssistantService(air_service, narrator)
         app.state.ai_enabled = narrator.enabled
+        app.state.narrator = narrator
         database_url = settings.database_url.get_secret_value() if settings.database_url else None
         database = await open_database(database_url, settings.database_path)
         logger.info("Accounts database: %s", database.engine)
         app.state.auth_service = AuthService(database, settings.session_days)
         app.state.family_service = FamilyService(app.state.auth_service)
+        app.state.community_service = CommunityService(app.state.auth_service, air_service, narrator)
         app.state.demo_account = None
         if settings.demo_account:
             demo = DemoAccount(
@@ -125,7 +130,7 @@ def create_app(
     )
     app.add_middleware(SecurityHeadersMiddleware)
 
-    for module in (health, auth, air, history, shield, planner, family, relay):
+    for module in (health, auth, air, history, shield, planner, assistant, family, community, relay):
         app.include_router(module.router)
 
     if settings.static_dir and settings.static_dir.is_dir():

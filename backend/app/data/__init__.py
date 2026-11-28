@@ -130,6 +130,30 @@ class DailyPlanAssumptions(_Frozen):
     purifier_categories: frozenset[str]
 
 
+class LifestyleAssumptions(_Frozen):
+    source: str
+    trips_per_day: int
+    diesel_co2_kg_per_litre: float
+    diesel_source: str
+    generator_litres_per_hour: float
+    generator_source: str
+    exercise_rule: str
+
+
+class CommunityAction(_Frozen):
+    id: str
+    title: str
+    from_mode: Mode | None = None
+    to_mode: Mode | None = None
+
+
+class CommunityAssumptions(_Frozen):
+    source: str
+    assumed_trip_km: float
+    max_communities_per_user: int
+    actions: tuple[CommunityAction, ...]
+
+
 class Assumptions(_Frozen):
     naqi: NaqiAssumptions
     inversion: InversionAssumptions
@@ -141,6 +165,8 @@ class Assumptions(_Frozen):
     indoor: IndoorAssumptions
     commute: CommuteAssumptions
     daily_plan: DailyPlanAssumptions
+    lifestyle: LifestyleAssumptions
+    community: CommunityAssumptions
 
 
 @lru_cache
