@@ -1,232 +1,478 @@
+<div align="center">
+
+<img src="frontend/public/icons/icon-192.png" width="88" alt="EkoSafe logo" />
+
 # EkoSafe
 
-**A GenAI urban air quality assistant for families and communities: winter smog alerts, low-emission routines, indoor air hacks and sustainable alternatives tailored to your place and lifestyle, with the impact of every choice explained.**
+**Your family's GenAI assistant for winter smog.**
+Live air alerts, low-emission routines, indoor air hacks and greener choices, tailored to your place and lifestyle, with the impact of every choice explained.
 
-Every winter, cold, still air traps smoke and dust over North Indian cities. NAQI goes past 400, and the people most at risk (grandparents with COPD, children with asthma, pregnant mothers) are the least likely to read an AQI chart. EkoSafe turns live air and weather data into three plain answers for a family:
+**[Open the live app → ekosafe.vercel.app](https://ekosafe.vercel.app)** &nbsp;·&nbsp;
+**[Download the Android app](https://github.com/abishekss2007/Eko/releases/latest/download/ekosafe.apk)** &nbsp;·&nbsp;
+[Try the 60-second demo](https://ekosafe.vercel.app/app?demo=1)
 
-1. **How bad is it, and is smog being trapped right now?** (CPCB NAQI + winter inversion detector)
-2. **When is it safest to step out today?** (best 2-hour outdoor window)
-3. **What should each of us do, and who do we call if it goes wrong?** (Family Health Shield + SOS)
-4. **How do we change our routine, and what difference does it make?** (Ask EkoSafe AI chat, lifestyle routine with weekly CO₂ and PM2.5 savings, neighbourhood clean-air circles)
+[![CI](https://github.com/abishekss2007/Eko/actions/workflows/ci.yml/badge.svg)](https://github.com/abishekss2007/Eko/actions/workflows/ci.yml)
+[![Android app](https://github.com/abishekss2007/Eko/actions/workflows/android.yml/badge.svg)](https://github.com/abishekss2007/Eko/actions/workflows/android.yml)
+![Backend tests](https://img.shields.io/badge/backend%20tests-220%20passing-2ea44f)
+![Coverage](https://img.shields.io/badge/coverage-96%25-2ea44f)
+![Frontend tests](https://img.shields.io/badge/frontend%20tests-80%20passing-2ea44f)
 
-> **Design principle: code calculates, Gemini explains.** Every number comes from deterministic, tested Python. Gemini (a Flash-Lite model, with automatic fallbacks) answers questions and turns those verified numbers into calm, personal language, and the app checks its output before showing it.
+<img src="docs/screenshots/today-desktop.jpg" width="820" alt="EkoSafe Today page on a laptop: Delhi, 13 degrees and fog, NAQI 324 Very Poor, hourly forecast with PM2.5 per hour" />
+
+</div>
+
+> **Demo account:** `demo@ekosafe.app` / `EkoSafe-Demo-2026` (or tap **Log in to the demo account** on the log-in page). It holds a sample family: Dadi with COPD, Aarav with asthma, Meera who is pregnant, and Raj. No sign-up is needed to look around: **Continue as a guest** works too.
 
 ---
+
+## Contents
+
+- [The problem](#the-problem)
+- [What EkoSafe is](#what-ekosafe-is)
+- [How it meets the brief](#how-it-meets-the-brief)
+- [Screenshots](#screenshots)
+- [Features](#features)
+- [Architecture](#architecture)
+- [How the AI is kept honest](#how-the-ai-is-kept-honest)
+- [Tech stack](#tech-stack)
+- [Quality, security and accessibility](#quality-security-and-accessibility)
+- [Run it yourself](#run-it-yourself)
+- [Deployment](#deployment)
+- [Project structure](#project-structure)
+- [Formulas and sources](#formulas-and-sources)
+
+---
+
+## The problem
+
+Every winter, cold and still air traps smoke and dust over North Indian cities. The air quality index passes 400, and the people most at risk (grandparents with COPD, children with asthma, pregnant mothers) are the least likely to read an AQI chart. Families need plain answers, not numbers: *Is it safe to go out? When? What should each of us do? What can we change, and does it actually help?*
+
+## What EkoSafe is
+
+EkoSafe is one product on two surfaces:
+
+| | **Web app** | **Mobile app** |
+|---|---|---|
+| Where | [ekosafe.vercel.app](https://ekosafe.vercel.app) on any browser | Android APK ([download](https://github.com/abishekss2007/Eko/releases/latest/download/ekosafe.apk)), or install the web app from the browser (PWA) on Android and iPhone |
+| Layout | Floating glass sidebar, two-column pages for laptops and desktops | Phone-first night-sky design, curved bottom tab bar with a round **Ask AI** button |
+| Works offline | Service worker keeps the app shell and the last air reading | Same, plus an offline page that can still call 108 and 112 |
+| Accounts | Guest mode, or a free account to save the family and join communities | Same account, same data |
+
+Both surfaces share one React codebase and one FastAPI backend, so every feature below works everywhere.
+
+**Design principle: code calculates, Gemini explains.** Every number (air quality index, risk tier, best time to go out, CO₂ and PM2.5 saved) comes from deterministic, tested Python. Google Gemini turns those verified numbers into calm, personal advice in five languages, and the server rejects any AI reply that invents a number.
+
+## How it meets the brief
+
+> *"Urban Air Quality Assistant: a GenAI-powered assistant helping families and communities navigate winter smog; suggest low-emission routines, indoor air hacks and sustainable alternatives tailored to location and lifestyle, clearly explaining the impact of choices."*
+
+| Brief | What EkoSafe does |
+|---|---|
+| **GenAI-powered assistant** | **Ask EkoSafe AI**: a Gemini chat that answers with today's air for your place, your family's risk levels and your lifestyle, gives up to four actions each with its impact, and suggests follow-up questions. Gemini also writes the daily plan, family alerts, community bulletins and civic letters. |
+| **Families** | **Family Health Shield**: a risk tier for each family member (age, asthma, COPD, heart disease, pregnancy), personal stay-safe steps, the doctor's care note, notifications at High risk and a one-tap **SOS** with 108/112 and a 30-second doctor handoff script. |
+| **Communities** | **Clean-air circles** for a housing society, street or school: an invite code, one shared alert and plan, an AI group bulletin, and collective pledges (no burning, shared trips, engine off) with weekly tallies and CO₂ saved. Plus an **RWA / ward-office letter drafter**. |
+| **Navigate winter smog** | Live CPCB NAQI for any place on Earth, a **winter smog-trap detector** (cold + still air + high PM2.5), hourly and weekly forecasts with PM2.5, the **best 2-hour window** to go out, and a weather and air **history** back to 1991. |
+| **Low-emission routines** | **Your low-emission routine**: from *About your day* (commute, exercise, cooking fuel, generator, waste burning) it moves exercise into the clean window, suggests cleaner travel modes and times, and lists switches. The **commute optimizer** compares 8 modes and ±2 h departure shifts. |
+| **Indoor air hacks** | **Home air planner**: purifier sizing (CADR), budget-ranked fixes from ₹0 to ₹5,000 including a DIY Corsi-Rosenthal box filter, and daily indoor hacks (keep windows shut outside the clean window, wet-mop, lids on while cooking). |
+| **Sustainable alternatives** | Metro, bus, carpool or cycling instead of driving alone; LPG or induction instead of solid fuel; inverter or solar instead of a diesel generator; composting instead of burning. |
+| **Tailored to location and lifestyle** | Any city, town or village by search or GPS; every suggestion uses that place's live data and the family's own routine. |
+| **Clearly explaining impact** | Every suggestion shows **weekly kg of CO₂ and µg of inhaled PM2.5 saved**, calculated from cited emission and exposure factors. A **How we calculate** dialog shows every formula and source, and the **impact tracker** adds up what you actually did. |
+
+## Screenshots
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/ask-desktop.jpg" alt="Ask EkoSafe AI answering a question about a low-emission commute, with the low-emission routine beside it" /><br/><b>Ask EkoSafe AI</b> and the personal low-emission routine</td>
+<td width="50%"><img src="docs/screenshots/family-desktop.jpg" alt="Family Health Shield with a smog alert and per-member risk and steps" /><br/><b>Family Health Shield</b>: risk and steps for each person</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/community-desktop.jpg" alt="A clean-air community with a shared alert, member counts and pledges" /><br/><b>Clean-air community</b>: shared alert, AI bulletin, pledges</td>
+<td><img src="docs/screenshots/history-desktop.jpg" alt="History page with records and a trend chart" /><br/><b>History</b>: yesterday, 7 to 90-day trends and records since 1991</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/commute-desktop.jpg" alt="Cleaner commute planner" /><br/><b>Commute optimizer</b>: PM2.5 dose and CO₂ by mode and time</td>
+<td><img src="docs/screenshots/home-desktop.jpg" alt="Clean air at home planner" /><br/><b>Home air planner</b>: purifier sizing and budget fixes</td>
+</tr>
+</table>
+
+**On a phone**
+
+<p>
+<img src="docs/screenshots/today-phone.jpg" width="19%" alt="Today on a phone" />
+<img src="docs/screenshots/ask-phone.jpg" width="19%" alt="Ask AI on a phone" />
+<img src="docs/screenshots/family-phone.jpg" width="19%" alt="Family on a phone" />
+<img src="docs/screenshots/history-phone.jpg" width="19%" alt="History on a phone" />
+<img src="docs/screenshots/community-phone.jpg" width="19%" alt="Community on a phone" />
+</p>
+
+<details>
+<summary>Landing page</summary>
+
+<img src="docs/screenshots/landing-desktop.jpg" width="820" alt="EkoSafe landing page" />
+</details>
 
 ## Features
 
-| | Feature | What it does |
+| Area | Feature | Details |
 |---|---|---|
-| 🤖 | **Ask EkoSafe AI** | A Gemini chat (the round middle button on phones, *Ask AI* on PC). Answers questions about routines, indoor air, cleaner travel and greener choices using today's air for the chosen place, the family's daily plan, their risk levels (as `Member_N` codes), their lifestyle and the cited emission factors, and gives up to 4 actions each with its **impact**, plus follow-up questions. Every number in an answer is checked against the verified data; a wrong answer gets one repair attempt, then a topic-aware rule-based answer is used. Earlier turns and the question sit in `<user_input>` as untrusted data. Health questions always point to 108/112 for red flags. 5 languages. |
-| 🌱 | **Low-emission routine for your lifestyle** | *About your day* (kept in the browser): commute mode, distance, days and time, outdoor exercise, cooking fuel, purifier, incense, diesel generator hours, waste burning. `engines/lifestyle.py` turns it into today's routine (move exercise into the clean window or indoors), indoor hacks, and sustainable switches (cleaner commute mode or time, LPG/induction, inverter or solar instead of diesel, composting), each with **weekly CO₂ (kg) and inhaled PM2.5 (µg) saved** computed from the commute engine and cited factors. Gemini explains each item's direct impact. |
-| 🏘️ | **Clean-air communities** | Signed-in users start a circle for a society, street or school and share an 8-character invite code. Every member gets the same **shared alert and daily plan** for the circle's place, a Gemini-written **group bulletin**, and **collective pledges** (no burning, shared trips, engine off, wet sweeping, checking on a neighbour, reporting burning) with today/week tallies and CO₂ saved by shared trips. Members see counts only, never each other's names or e-mails. |
-| F1 | **Live smog dashboard** | **Any place on Earth**: type-ahead search for cities, towns, villages, neighbourhoods and landmarks (Open-Meteo/GeoNames plus Photon/OpenStreetMap, merged and de-duplicated, add a state or country after a comma to narrow), 15 Indian quick picks, recent places, or geolocation. CPCB NAQI with colour + icon + text, PM2.5, PM10, temperature, wind and a **winter smog trap indicator** (temp < 15 °C, wind < 8 km/h, PM2.5 > 90 µg/m³). |
-| F1 | **Simulate severe winter smog** | One switch loads a fixed scenario (NAQI 418, 9 °C, 3 km/h) so alerts and SOS can be tested on any day, with no network call. |
-| F2 | **Best outdoor window** | Scans the next 24 h (06:00–21:00) for the cleanest contiguous 2-hour slot. Bar chart plus an accessible data table. |
-| F1 | **Weather and air history** | A **History** tab for the selected place: yesterday's high and low (with the hour each was reached), rain, wind and daily NAQI; a 7, 30 or 90-day trend chart with a data table; period records (hottest hour, coldest hour, wettest day, windiest hour, worst and cleanest air day, peak PM2.5 hour) each with its date; and long-term records since 1991 from the ERA5 archive (hottest and coldest day on record, the record high and low for today's date, and how yesterday compared with the usual high). The archive can take a minute, so the server loads it in the background and caches it for a day; the page shows the rest at once and fills the records in when they arrive. Daily NAQI uses CPCB 24-hour means and needs 16 hourly readings. |
-| F1 | **Pick a day (home page)** | A weather-app style date strip on the Today page: the last 7 days with high/low and a daily NAQI badge, plus Today (live). A calendar picks any day in the last 90. A picked day shows its high and low (with times), rain, wind, NAQI and an hour-by-hour temperature line and PM2.5 bars, with a data table (`/api/history/day`). |
-| F3 | **Family Health Shield** | Household members (age group, conditions, doctor's care note) stored only in the browser. Per-member risk tier, browser notification + `role="alert"` banner at High and above, personal stay-safe checklist and a safe care-plan reminder. |
-| F3 | **One-tap SOS** | `tel:` links for family doctor, hospital, **108** and **112**, a 30-second doctor handoff script (copy or read aloud) and red-flag symptoms. Works without AI and offline. |
-| ★ | **Today's plan** | The hero card: one decision for the family (stay in / limit / normal), when to go out, who stays indoors, purifier and window actions. Decided by `engines/plan.py`, worded by Gemini. |
-| F4 | **Budget-aware indoor planner** | Room size, cooking fuel, ventilation, incense, sweeping, purifier CADR and filter age. Required CADR = volume × 5 ACH; fixes filtered to ₹0 / under ₹1,000 / under ₹5,000, cheapest first (incl. a DIY Corsi-Rosenthal box; never houseplants). |
-| F5 | **Low-emission commute optimizer** | 8 modes, departure shift of up to ±2 h. Inhaled PM2.5 dose (µg) and CO₂ (kg) per trip, recommendation that never raises CO₂, and a **How we calculate** dialog with every formula, factor and source. |
-| F6 | **Impact tracker + civic drafter** | Logs commutes (real µg / kg from the engine) and clean-air habits in the browser. Drafts an RWA clean-air request or an open-burning complaint to the ward office. |
-| F7 | **5 languages + read aloud** | English, Hindi, Tamil, Bengali, Marathi for every Gemini explanation; `<html lang>` and Web Speech voice follow the choice. Rule-based fallback text is English. |
-| 🔑 | **Landing page, sign-up and log-in** | `/` explains the app with a clear **Create free account**, **Watch the 60-second demo** and **Continue as a guest** (no account needed). `/signup` and `/login` create a session; the app header shows who is signed in and a Log out button. |
-| 👪 | **Family members need an account** | Guests can use every air, planner and SOS feature, but adding family members needs a free account. Guests see a "Sign in to add your family" prompt, and the server refuses family reads, saves and Family Shield checks without a session (401), so hiding the UI is not the only guard. The guided demo still works for guests with a fixed sample family chosen by the server. |
-| 🧪 | **Demo account** | `demo@saanssafe.app` / `SaansSafe-Demo-2026`, already holding a four-person sample family (Dadi with COPD, Aarav with asthma, Meera pregnant, Raj). The log-in page shows it with a one-tap **Log in to the demo account** button. It is re-created and its family reset on every start; set `DEMO_ACCOUNT=false` to turn it off. |
-| ▶ | **60-second guided demo** | One button: smog spike → today's plan → family alert → SOS script read aloud → commute savings. Uses a demo family without touching saved data. |
-| 📱 | **Mobile app look and install** | A night-sky weather-app design built for phones first: the place, a big temperature, the sky in words and today's high and low on top, a smog haze that thickens with NAQI, and a frosted forecast sheet with **Hourly** and **Weekly** tabs (temperature, sky icon, chance of rain, and forecast PM2.5 per hour from Open-Meteo's forecast). A curved bottom tab bar with a round **+** button that jumps to place search. Dark is the default; light is a lavender variant. Installable as an app (manifest, PNG and maskable icons, install button, iPhone home-screen tags, safe-area insets), and an Android APK through Capacitor (`mobile/`, built by the *Android app* GitHub workflow). |
-
----
+| 🤖 AI | **Ask EkoSafe AI** | Gemini chat grounded in today's air, the family plan, members' risk tiers (as `Member_N` codes only) and the user's lifestyle. Up to 4 actions with impact, follow-up chips, read-aloud, 5 languages. A topic-aware rule-based answer is used if the AI is unavailable. |
+| 🌱 Routine | **Low-emission routine** | `engines/lifestyle.py`: today's routine, indoor hacks and sustainable switches with weekly CO₂ (kg) and PM2.5 (µg) saved. |
+| 🏘️ Community | **Clean-air circles** | 8-character invite code, shared alert and plan, Gemini group bulletin, 6 collective pledges with day and week tallies. Members see counts, never each other's names or e-mails. |
+| 🌫️ Air | **Live smog dashboard** | Any place on Earth (Open-Meteo + OpenStreetMap Photon search, 15 Indian quick picks, recent places, GPS). CPCB NAQI with colour, icon and text; PM2.5, PM10, NO₂, temperature, wind; winter smog-trap flag. |
+| 🌤️ Weather | **Forecast** | Hourly (temperature, sky, rain chance, PM2.5) and 7-day outlook in a weather-app style sheet. |
+| ⏱️ Timing | **Best outdoor window** | Cleanest 2-hour slot between 06:00 and 21:00, with a chart and an accessible table. |
+| 📅 History | **History and day picker** | Yesterday's highs and lows with times, 7/30/90-day trends, period records, all-time records since 1991 (ERA5 archive), and any day in the last 90 hour by hour. |
+| 👪 Family | **Family Health Shield + SOS** | Per-member risk tier, notifications, stay-safe checklist, care-plan reminder, `tel:` links for doctor, hospital, 108 and 112, doctor handoff script and red-flag symptoms. Works offline. |
+| ★ Plan | **Today's plan** | One decision for the family (stay in / limit / normal), when to go out, who stays in, purifier and window actions. |
+| 🏠 Home | **Indoor planner** | CADR sizing (room volume × 5 air changes/h), fixes filtered by budget, cheapest first. |
+| 🚇 Travel | **Commute optimizer** | 8 modes, ±2 h shift, dose and CO₂ per trip, never recommends more CO₂, with a "How we calculate" dialog. |
+| 📈 Impact | **Impact tracker + civic drafter** | Logs commutes and clean-air habits; drafts an RWA request or an open-burning complaint to the ward office. |
+| 🌐 Reach | **5 languages + read aloud** | English, Hindi, Tamil, Bengali, Marathi; `<html lang>` and the speech voice follow the choice. |
+| ▶️ Demo | **Simulate smog + 60-second demo** | One switch loads a fixed severe-smog scenario (NAQI 418) offline; a guided demo walks through alert, plan, SOS and commute savings. |
+| 📱 Mobile | **PWA + Android** | Installable web app (manifest, maskable icons, safe-area insets) and a Capacitor Android app built by GitHub Actions. |
 
 ## Architecture
 
+### System and deployment
+
+```mermaid
+flowchart LR
+    subgraph Users
+        W["Web browser<br/>ekosafe.vercel.app"]
+        A["Android app<br/>Capacitor WebView"]
+        P["Installed PWA"]
+    end
+
+    subgraph Vercel["Vercel (CDN)"]
+        FE["React + Vite build<br/>security headers"]
+        RW["Rewrite /api/* "]
+    end
+
+    subgraph Render["Render (Docker, Singapore)"]
+        API["FastAPI backend<br/>engines + services"]
+    end
+
+    subgraph Data["Data and AI providers"]
+        DB[("Supabase Postgres<br/>accounts, families,<br/>communities")]
+        OM["Open-Meteo<br/>air, weather, archive,<br/>geocoding"]
+        PH["Photon / OpenStreetMap<br/>place search"]
+        GM["Google Gemini<br/>Flash-Lite + fallbacks"]
+    end
+
+    W --> FE
+    A --> FE
+    P --> FE
+    FE --> RW --> API
+    API --> DB
+    API --> OM
+    API --> PH
+    API --> GM
+    W -. "browser relay when a<br/>provider rate-limits the server" .-> OM
 ```
-frontend/  React 18 + Vite + TypeScript + Tailwind (served as static files)
-backend/
-  app/
-    data/assumptions.json   every constant, each with its source
-    engines/                pure, deterministic calculations
-      aqi.py                CPCB NAQI sub-indices, 24h averaging (16-hour rule)
-      climate.py            winter inversion detector
-      window.py             best outdoor window
-      risk.py               per-member risk tiers and red-flag symptoms
-      plan.py               today's family decision
-      indoor.py             CADR sizing and budget-ranked home fixes
-      exposure.py           commute dose (ug) and CO2 (kg) by mode and hour
-      lifestyle.py          lifestyle-aware routine, indoor hacks, sustainable switches, weekly impact
-    prompts/                Gemini prompts (system + Family Health Shield)
-    services/
-      air_service.py        Open-Meteo client, rounded-coordinate TTL cache, simulation
-      gemini_service.py     google-genai wrapper (v1beta), schema-locked JSON, model fallback chain
-      assistant_service.py  AI chat and lifestyle routine + rule-based fallbacks
-      community_service.py  clean-air circles: shared alert, AI bulletin, pledges
-      narrator.py           one Gemini path for every feature: cache, timeout, number check
-      shield_service.py     Family Health Shield + rule-based fallback
-      planner_service.py    plan, indoor, commute and civic + rule-based fallbacks
-      grounding.py          "no invented numbers" checker
-      sanitize.py           strips delimiters, phone numbers and e-mails from user text
-    routers/                /api/air, /api/geocode, /api/shield, /api/plan, /api/assistant,
-                            /api/routine, /api/communities,
-                            /api/indoor, /api/commute, /api/civic, /api/health
-    security.py             CSP + security headers, body size cap, rate limiter
+
+The browser only ever talks to the Vercel domain, so the session cookie stays first-party (`SameSite=Strict`) and no CORS is needed. If Open-Meteo rate-limits the shared server address, the API tells the browser exactly which provider requests to make; the browser fetches them, hands the JSON back, and the server still does every calculation (see `services/relay.py`).
+
+### Backend modules
+
+```mermaid
+flowchart TB
+    subgraph Routers["routers/ (HTTP, validation, rate limits)"]
+        R1["air · history"]
+        R2["shield · planner"]
+        R3["assistant · routine"]
+        R4["auth · family"]
+        R5["community · relay · health"]
+    end
+
+    subgraph Services["services/ (orchestration)"]
+        S1["AirService<br/>HistoryService"]
+        S2["ShieldService<br/>PlannerService"]
+        S3["AssistantService"]
+        S4["AuthService<br/>FamilyService"]
+        S5["CommunityService"]
+        N["Narrator<br/>cache · timeout · AI budget"]
+        G["grounding.py<br/>no invented numbers"]
+        Z["sanitize.py<br/>strip PII and tags"]
+        GS["gemini_service.py<br/>model fallback chain"]
+        DBS["database.py<br/>Postgres or SQLite"]
+        GU["guards.py<br/>login lockout, signup budget"]
+    end
+
+    subgraph Engines["engines/ (pure, deterministic, tested)"]
+        E1["aqi · climate · window"]
+        E2["risk · plan"]
+        E3["indoor · exposure"]
+        E4["lifestyle · weather · history"]
+    end
+
+    AJ[("data/assumptions.json<br/>every constant with its source")]
+
+    R1 --> S1
+    R2 --> S2
+    R3 --> S3
+    R4 --> S4
+    R5 --> S5
+    S2 & S3 & S5 --> N --> GS
+    N --> G
+    S2 & S3 --> Z
+    S1 & S2 & S3 & S5 --> Engines
+    S4 & S5 --> DBS
+    S4 --> GU
+    Engines --> AJ
 ```
 
-**Request flow for the Family Health Shield**
+### Data model
 
-1. The browser replaces names with `Member_1`, `Member_2`…, removes phone numbers from care notes, and sends only age group, conditions and the cleaned note. Names and phone numbers never reach the Shield or Gemini.
-2. The server fetches air data itself (it never trusts client numbers), runs the engines, and decides each member's **risk tier and red flags in code**.
-3. Gemini receives the verified JSON and the care notes inside XML tags and returns schema-locked JSON.
-4. The server **validates** the reply: every member present, every number in the text matches the verified data (±0.5, any script's digits), no dosing language. If anything fails, or there is no key, or it times out, the rule-based explanation is used instead.
-5. The browser maps `Member_1` back to real names.
+```mermaid
+erDiagram
+    USERS ||--o{ SESSIONS : "signs in with"
+    USERS ||--o| HOUSEHOLDS : "keeps a family in"
+    USERS ||--o{ COMMUNITY_MEMBERS : joins
+    COMMUNITIES ||--o{ COMMUNITY_MEMBERS : has
+    USERS ||--o{ COMMUNITY_PLEDGES : makes
+    COMMUNITIES ||--o{ COMMUNITY_PLEDGES : tallies
+    USERS ||--o{ COMMUNITIES : "creates"
 
----
+    USERS {
+        int id PK
+        text name
+        text email UK
+        text password_hash "scrypt"
+        int created_at
+    }
+    SESSIONS {
+        text token_hash PK "SHA-256 of the cookie"
+        int user_id FK
+        int expires_at
+    }
+    HOUSEHOLDS {
+        int user_id PK
+        json data "members, conditions, care notes, contacts"
+        int updated_at
+    }
+    COMMUNITIES {
+        int id PK
+        text name
+        text code UK "8-char invite"
+        text place_name
+        real latitude
+        real longitude
+        int created_by FK
+    }
+    COMMUNITY_MEMBERS {
+        int community_id PK
+        int user_id PK
+        int joined_at
+    }
+    COMMUNITY_PLEDGES {
+        int community_id PK
+        int user_id PK
+        text action_id PK
+        text day PK
+    }
+```
 
-## Prompt engineering and guardrails
+All six tables have row level security turned on with no policies, so Supabase's public Data API cannot read them; only the backend, connecting as the table owner, can. Lifestyle answers, the impact log and settings stay in the browser.
 
-Files: `backend/app/prompts/system_base.py`, `backend/app/prompts/health_shield.py`.
+### AI request flow
 
-- **Role and boundary conditioning:** EkoSafe persona with strict non-diagnostic limits.
-- **Deterministic grounding:** "Use ONLY the numbers inside `<verified_data>`." Risk tiers are fixed inputs the model must explain, never change.
-- **XML delimiters for injection defence:** care notes sit in `<user_care_notes>` and are declared untrusted. The sanitizer also removes `< > { } \`` so a note cannot close the tag.
-- **Chain of thought through the schema:** `impact_reasoning` makes the model link cause (PM2.5, cold still air) to effect (this member's lungs) before writing advice.
-- **Few-shot example** showing the tone and structure for an emergency COPD case.
-- **Schema-locked output:** `response_schema` = Pydantic `ShieldNarrative`, `response_mime_type="application/json"`, `temperature=0.3`.
-- **Medical safety:** no prescribing, dosing or diagnosis (also checked in code); emergency escalation to 108/112; persistent disclaimer in the UI footer.
-- **Post-generation verification:** `grounding.py` rejects any reply with a number not found in the verified data. This is unit-tested, including Devanagari digits.
-- **Model chosen at deploy time, with fallbacks:** `GEMINI_MODEL` (default `gemini-flash-lite-latest`) is tried first, then `GEMINI_FALLBACK_MODELS`. A model that answers 404 (retired, as `gemini-2.5-flash` now is for new keys) is skipped for the rest of the process; one that is busy (429/503) or slow falls through to the next, with one more pass after a short pause. Older 2.x models that reject `thinking_level` are retried without it.
-- **Observable:** `GET /api/health` reports whether AI is on, the model chain, the last model that answered and the last error (status and Google's message, never the key), so a missing or broken key is visible without reading logs.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Browser
+    participant API as FastAPI
+    participant E as Engines (Python)
+    participant N as Narrator
+    participant G as Gemini
 
----
+    B->>API: Question + place + lifestyle + family as Member_N codes
+    API->>API: Validate (Pydantic), sanitize text, rate limit
+    API->>E: Live air data from Open-Meteo
+    E-->>API: NAQI, smog trap, best window, risk tiers, CO₂ and PM2.5 savings
+    API->>N: Verified JSON + question in user_input tags (untrusted)
+    N->>N: Cache hit? AI budget left?
+    N->>G: System prompt + verified data (schema-locked JSON)
+    G-->>N: Answer, actions with impact, follow-ups
+    N->>N: Every number must exist in the verified data
+    alt Reply fails the check
+        N->>G: One repair attempt
+    end
+    alt Still failing, timeout or no key
+        N-->>API: Rule-based answer from the engines
+    else Passes
+        N-->>API: Gemini answer
+    end
+    API-->>B: Answer + source label (AI or rules)
+    B->>B: Map Member_N back to names, render as text only
+```
 
-## Formulas and assumptions
+## How the AI is kept honest
 
-All constants live in [`backend/app/data/assumptions.json`](backend/app/data/assumptions.json), each with its source.
+- **Grounded:** Gemini receives only verified numbers inside `<verified_data>` and must use nothing else. `services/grounding.py` rejects any reply containing a number that is not in the data (±0.5, in any script's digits, unit-tested with Devanagari).
+- **Private:** names and phone numbers never leave the browser. The AI sees family members as `Member_1`, `Member_2`, and `sanitize.py` strips phone numbers, e-mails and tag characters from free text.
+- **Injection-resistant:** user text sits in `<user_input>` / `<user_care_notes>` tags declared untrusted, and the characters that could close those tags are removed.
+- **Schema-locked:** `response_schema` is a Pydantic model and `response_mime_type="application/json"`, so the reply is parsed, not scraped.
+- **Medically safe:** no diagnosis, prescribing or dosing (also checked in code); red-flag symptoms always point to 108/112.
+- **Resilient:** a model chain (`gemini-flash-lite-latest`, then `GEMINI_FALLBACK_MODELS`) skips retired or busy models; per-attempt and total timeouts; one repair attempt; a 60-calls-per-minute global budget; then a rule-based answer, so the app never goes blank.
+- **Observable:** `GET /api/health` reports whether AI is on, the model chain, the last model that answered and the last error (never the key).
 
-- **NAQI (CPCB, 2014):** `I = Ilo + (C − Blo) × (Ihi − Ilo) / (Bhi − Blo)` per pollutant; the NAQI is the highest sub-index. PM2.5, PM10 and NO2 use 24-hour means when at least 16 of the last 24 hours are available, as CPCB requires; otherwise the result is labelled indicative.
-- **Winter smog trap:** temperature < 15 °C **and** wind < 8 km/h **and** PM2.5 > 90 µg/m³ (the CPCB "Poor" threshold).
-- **Risk tiers:** general public by NAQI band (Good/Satisfactory → low, Moderate → moderate, Poor → high, Very Poor/Severe → very high). Children, infants, seniors and anyone with a condition move one tier earlier (CPCB health statements). Lung or heart conditions during an inversion move one more. *Emergency* is reserved for members with a medical condition.
-- **Best window:** lowest mean forecast PM2.5 over 2 consecutive hours starting 06:00 or later and ending by 21:00.
-- **Purifier sizing:** `required_cadr_m3h = L × W × H × 5` (5 air changes per hour).
-- **Commute dose:** `inhaled_dose_ug = PM2.5 at departure hour × microenvironment factor × breathing rate (m³/h) × hours` (US EPA Exposure Factors Handbook; Goel et al. 2015, Delhi).
-- **Commute CO₂:** `co2_kg = km × per-passenger emission factor` (India GHG Program 2015). The recommendation is the lowest-dose option whose CO₂ is no higher than today's.
-- **Today's plan:** "stay in" from Very Poor upward or during a smog trap; members at High or above stay indoors; purifier from Poor upward.
+## Tech stack
 
----
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, TypeScript 5.9 (strict), Vite 8, Tailwind CSS 3, lucide-react icons, Web Speech API, service worker |
+| Mobile | Progressive Web App + Capacitor 8 Android shell, built in GitHub Actions |
+| Backend | Python 3.12, FastAPI, Pydantic v2 + pydantic-settings, httpx (async), slowapi rate limits |
+| AI | Google Gemini via `google-genai` (v1beta), Flash-Lite with fallbacks, schema-locked JSON |
+| Data | Open-Meteo (air quality, forecast, ERA5 archive, geocoding), Photon / OpenStreetMap |
+| Database | Supabase Postgres (psycopg 3 + pool), SQLite fallback for local use and tests |
+| Hosting | Vercel (frontend + `/api` proxy), Render (Docker backend), Supabase (database) |
+| Quality | pytest + coverage, ruff, mypy (strict), Vitest + Testing Library + vitest-axe, ESLint with jsx-a11y (strict), GitHub Actions |
 
-## Security
+## Quality, security and accessibility
 
-- `GEMINI_API_KEY` read only from the environment (`.env.example` provided, `.env` git-ignored); stored as `SecretStr`.
-- Strict Pydantic bounds: latitude −90..90, longitude −180..180, `Literal` enums, care note ≤ 200 chars, ≤ 10 members, `member_id` must match `Member_N`, and **unknown fields are rejected** (a stray `name` or `phone` gets a 422).
-- `slowapi` rate limits: 20/min on the AI endpoint, 60/min on data endpoints.
-- Headers on every response: `Content-Security-Policy` (`default-src 'self'`, no inline scripts), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, HSTS; `Cache-Control: no-store` on API responses.
-- 16 KB request body cap; upstream errors return a generic 502 without stack traces.
-- AI text is rendered only as React text nodes (no `dangerouslySetInnerHTML`); `tel:` links accept digits and a leading `+` only.
-- **Accounts:** passwords hashed with scrypt (n=2¹⁴, r=8, p=1, 16-byte random salt) and compared in constant time; unknown e-mails still run a dummy hash so timing doesn't reveal who has an account. Sessions are 256-bit random tokens in an `HttpOnly`, `SameSite=Strict`, `Secure` cookie scoped to `/api`; the database stores only their SHA-256, so a leaked database can't be replayed. Sign-up, log-in and log-out reject cross-site `Origin` headers and are limited to 10/min per IP. Wrong e-mail and wrong password give the same message.
-- **What an account holds:** name, e-mail, password hash and the family you add (names, age groups, conditions, care notes, doctor and hospital phone). Family endpoints need a session, are scoped to the signed-in account, validate every field and reject cross-site writes. The Family Shield and Gemini still receive members only as `Member_N` codes with phone numbers removed.
-- Container runs as a non-root user.
+**Testing.** 220 backend tests at 96% coverage (engines, grounding, sanitizer, Gemini wrapper, relay, guards, every API with a mocked provider, account tests also run against real Postgres in CI) and 80 frontend tests including axe accessibility checks. CI runs ruff, mypy, pytest, ESLint, TypeScript, Vitest, a production build and a Docker smoke test on every push.
 
-## Efficiency
+**Security.**
+- Secrets only from environment variables (`SecretStr`); `.env` is git-ignored.
+- Strict Pydantic bounds on every input; unknown fields are rejected (a stray `name` or `phone` gets a 422).
+- Passwords hashed with scrypt and compared in constant time; unknown e-mails still run a dummy hash. Sessions are 256-bit tokens in an `HttpOnly`, `Secure`, `SameSite=Strict` cookie; the database stores only their SHA-256.
+- Abuse limits that hold even with a spoofed IP: per-e-mail login lockout (5 failures / 15 min), sign-up budget, global AI call budget, bounded concurrent password hashing; plus per-IP rate limits.
+- Same-origin checks on every write, a strict Content-Security-Policy (no inline scripts), HSTS, `X-Frame-Options: DENY`, 16 KB body cap, generic 502 on upstream errors, non-root container.
+- AI text is rendered only as React text nodes; `tel:` links accept digits and `+` only.
 
-- Open-Meteo air and weather are fetched concurrently (`asyncio.gather`) and cached for 20 minutes per ~1 km square (coordinates rounded to 2 decimals).
-- Gemini replies are cached for 15 minutes by SHA-256 of model + prompt, so identical households don't trigger repeat calls.
-- Gemini Flash "thinking" is off by default for low latency; 12-second timeout with an instant rule-based fallback.
-- Frontend: ~60 KB gzipped JS, debounced Shield requests, aborted stale requests, and a service worker that caches the app shell and the last air reading.
+**Efficiency.** Air and weather are fetched concurrently and cached for 20 minutes per ~1 km square; Gemini replies are cached for 15 minutes by prompt hash; the 30-year archive loads in the background and is cached for a day. The frontend is about 95 KB of gzipped JavaScript.
 
-## Accessibility (WCAG 2.1 AA)
+**Accessibility (WCAG 2.1 AA).** NAQI shown as colour, icon and text; skip link, landmarks, visible focus, 44 px touch targets; labelled fields and fieldsets; `aria-live` results and `role="alert"` warnings; every chart has a data table; reduced-motion support; light and dark themes with matched contrast; read-aloud for summaries and the SOS script.
 
-- NAQI shown with colour **and** icon **and** text on an animated half-dial gauge (one summary label for screen readers); the sweep and glow are off under `prefers-reduced-motion`.
-- Light and dark themes (follows the system, with a toggle). Every colour is a CSS variable and the dark scale mirrors the light one, so each text/background pair keeps its contrast; axe-core in a real browser reports no issues in either theme at desktop and phone widths.
-- App views (Today, Family & SOS, Home air, Commute, Impact): a bottom bar on phones and a sidebar on desktop, with the current view marked `aria-current` and focus moved to the new view. SOS stays one tap away in the header.
-- Skip link, landmark regions with headings, visible focus rings, 44 px touch targets.
-- Labelled form fields, grouped checkboxes in `fieldset`/`legend`, character counter tied with `aria-describedby`.
-- `aria-live` for loading and results, `role="alert"` for smog alerts, `role="switch"` for the simulation.
-- Chart has a text summary and a full `<table>` alternative.
-- Read Aloud (Web Speech API) on the smog summary and the doctor handoff.
-- Automated axe checks in the Vitest suite and `eslint-plugin-jsx-a11y` (strict) in CI.
+## Run it yourself
 
-## Testing
-
-- **Backend:** 163 pytest tests, about 97% coverage; the account tests also run against Postgres in CI. Engines (NAQI breakpoints including 273.4 → 418, inversion, window, risk tiers, CADR sizing, budget ranking, commute dose/CO₂ and departure shift, daily plan), grounding checker, sanitizer, cache, Gemini wrapper, and API tests with a mocked Open-Meteo transport: 422 validation, 413 body cap, 429 rate limit, 502 upstream failure, fallback without a key, rejection of invented numbers and dosing, cache hits, and a check that phone numbers never reach the prompt.
-- **Frontend:** Vitest + Testing Library + vitest-axe: tokenization and PII stripping, `tel:` sanitising, every planner component, the How-we-calculate dialog, impact totals, language switching, the guided demo (fake timers), landing, sign-up, log-in, wrong-password and log-out flows, and full-app flows, with axe accessibility checks (29 tests).
-- **CI:** `.github/workflows/ci.yml` runs ruff, mypy (strict), pytest with coverage, ESLint, TypeScript, Vitest, a production build, and a Docker build with a smoke test.
-
----
-
-## Run with Docker (easiest on Windows)
+### With Docker (easiest)
 
 ```bash
-docker build -t saanssafe .
-docker run -p 8080:8080 --env-file backend/.env saanssafe
+cp .env.example backend/.env        # optional: add GEMINI_API_KEY
+docker build -t ekosafe .
+docker run -p 8080:8080 --env-file backend/.env -v ekosafe-data:/app/data ekosafe
 ```
 
-Open http://localhost:8080 for the landing page, or http://localhost:8080/app?demo=1 to jump straight into the guided demo.
+Open http://localhost:8080 (or http://localhost:8080/app?demo=1 for the guided demo). Without `DATABASE_URL`, accounts are kept in SQLite in the `ekosafe-data` volume. Over plain HTTP from another device, add `-e COOKIE_SECURE=false`.
 
-Accounts live in hosted Postgres when `DATABASE_URL` is set (see [Accounts database](#accounts-database)); otherwise in SQLite at `/app/data/saanssafe.db`, and to keep those when the container is rebuilt add a volume: `docker run -p 8080:8080 --env-file backend/.env -v saanssafe-data:/app/data saanssafe`. If you open the app over plain HTTP from another machine (not `localhost`), set `COOKIE_SECURE=false` so the browser accepts the session cookie.
+### Without Docker
 
-## Accounts database
-
-EkoSafe stores accounts, sessions and family members in **Postgres when `DATABASE_URL` is set** (we use a free Supabase project) and falls back to a local SQLite file when it isn't, so local development and tests need nothing extra. The backend creates its three tables (`users`, `sessions`, `households`) on start if they're missing, and turns on row level security with no policies so Supabase's public Data API can't read them; only the backend, connecting as the table owner, can.
-
-1. In Supabase, open the project → **Connect** → **Session pooler** and copy the URI (it works over IPv4, which Render needs).
-2. Replace `[YOUR-PASSWORD]` with the database password (Project Settings → Database → *Reset database password* if you don't have it).
-3. Put it in `backend/.env` as `DATABASE_URL=postgresql://postgres.<ref>:<password>@aws-…pooler.supabase.com:5432/postgres` (never commit it).
-
-On start the log shows `Accounts database: postgres`. The demo account is re-seeded there on every start as before. To run the account tests against a throwaway Postgres: `TEST_DATABASE_URL=postgresql://… pytest tests/test_auth.py tests/test_family.py tests/test_database.py` (it empties the tables, so never point it at the real database).
-
-## Deploy: Vercel + Render + Supabase
-
-* **Frontend on Vercel:** project root `frontend/`. `frontend/vercel.json` builds the Vite app, sends every page route to `index.html`, adds the same security headers as the backend, and proxies `/api/*` to the Render backend. Because the browser only ever talks to the Vercel domain, the session cookie stays first-party (`SameSite=Strict`) and no CORS is needed.
-* **Backend on Render:** `render.yaml` describes one free Docker web service in Singapore. Set `DATABASE_URL` (and optionally `GEMINI_API_KEY`) in Render's environment settings, and keep `ALLOWED_ORIGINS` set to the Vercel address so sign-in through the proxy passes the cross-site check.
-* **Database on Supabase:** the backend logs in as its own `saanssafe_app` role (owner of the three tables) through the session pooler.
-
-**Browser relay for weather data.** Open-Meteo and Photon limit requests per IP address, and Render's shared address is often over that limit (HTTP 429). When a provider refuses the server, the API answers with the exact provider requests it needs; the visitor's browser makes them (allowed by the CSP), posts the JSON to `/api/relay`, and retries with a private `X-Relay-Id`. The server still does every calculation, keeps relayed data only for that visitor for 15 minutes, and never puts it in the shared caches, so nobody can feed false readings to other visitors. After a 429 the server stops asking that provider for 5 minutes. On a machine with its own address (your laptop) none of this kicks in.
-
-Free Render instances sleep after 15 minutes idle and take about a minute to wake, so the first request after a quiet spell is slow.
-
-## Phone app
-
-* **Install from the browser:** open EkoSafe on the phone and tap **Install** on the Today page (Chrome/Edge on Android) or Safari → Share → *Add to Home Screen* on iPhone. Installing needs the server on **https** (or `localhost`).
-* **Android APK:** `mobile/` holds a Capacitor shell that opens your server full screen, with an offline page that can still call 108/112. GitHub → Actions → *Android app* → *Run workflow* with your server address produces a downloadable `app-debug.apk`. Details in [mobile/README.md](mobile/README.md).
-
-## Run locally
-
-Requirements: Python 3.12+, Node 22+.
+Requirements: Python 3.12+ and Node 22+.
 
 ```bash
 # Backend
 cd backend
 python -m venv .venv
-source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-cp ../.env.example .env            # optional: add GEMINI_API_KEY (Windows: copy ..\.env.example .env)
-python -m uvicorn app.main:app --reload --port 8000
+source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+cp ../.env.example .env                # optional: add GEMINI_API_KEY
+uvicorn app.main:app --reload --port 8000
 
 # Frontend (second terminal)
 cd frontend
 npm ci
-npm run dev               # http://localhost:5173, /api proxied to :8000
+npm run dev                            # http://localhost:5173, /api proxied to :8000
 ```
 
-Tests: `cd backend && pytest --cov` and `cd frontend && npm test`.
-
-## Deploy to Google Cloud Run
+### Tests and checks
 
 ```bash
-gcloud run deploy saanssafe --source . --region asia-south1 --allow-unauthenticated \
-  --set-env-vars GEMINI_MODEL=gemini-flash-lite-latest \
-  --set-secrets GEMINI_API_KEY=gemini-api-key:latest
+cd backend  && ruff check . && mypy app tests && pytest --cov
+cd frontend && npm run lint && npm run typecheck && npm test
 ```
 
-The multi-stage `Dockerfile` builds the frontend, installs the API and serves both on `$PORT`. Cloud Run's disk is temporary, so for lasting accounts mount a Cloud Storage or Filestore volume at `/app/data`; guests and the demo need nothing.
+### Configuration
+
+Every variable is documented in [`.env.example`](.env.example). The important ones:
+
+| Variable | Purpose |
+|---|---|
+| `GEMINI_API_KEY` | Google AI Studio key. Optional: without it, every feature uses rule-based text. |
+| `GEMINI_MODEL`, `GEMINI_FALLBACK_MODELS` | Model tried first, then the fallbacks in order. |
+| `DATABASE_URL` | Postgres (e.g. Supabase session pooler). Unset uses SQLite at `DATABASE_PATH`. |
+| `ALLOWED_ORIGINS` | Extra origins allowed to sign in, e.g. a frontend that proxies `/api`. |
+| `COOKIE_SECURE` | `true` in production; `false` only for plain-HTTP testing on a LAN. |
+| `DEMO_ACCOUNT` | Create and reset the shared demo account on start (default `true`). |
+
+## Deployment
+
+| Part | Where | How |
+|---|---|---|
+| Frontend | **Vercel**, project root `frontend/` | `frontend/vercel.json` builds Vite, serves every route from `index.html`, sets security headers and proxies `/api/*` to Render. Deploys on every push to `main`. |
+| Backend | **Render**, free Docker service in Singapore | `render.yaml` blueprint; set `DATABASE_URL` and `GEMINI_API_KEY` as secrets. Deploys on every push to `main`. |
+| Database | **Supabase** Postgres (ap-southeast-1) | Tables are created on start; the backend connects as its own table-owner role through the session pooler. |
+| Android app | **GitHub Actions** → [latest release](https://github.com/abishekss2007/Eko/releases/latest) | The *Android app* workflow builds the Capacitor APK and publishes `ekosafe.apk`. To point it at another server, run the workflow by hand with that address. See [mobile/README.md](mobile/README.md). |
+
+Free Render instances sleep after 15 idle minutes, so the first request after a quiet spell takes about a minute.
+
+## Project structure
+
+```
+.
+├── backend/
+│   ├── app/
+│   │   ├── main.py              app factory, middleware, lifespan wiring
+│   │   ├── config.py            typed settings from environment variables
+│   │   ├── security.py          CSP and headers, body cap, rate limiter, relay middleware
+│   │   ├── data/assumptions.json  every constant with its source
+│   │   ├── engines/             pure calculations: aqi, climate, window, risk, plan,
+│   │   │                        indoor, exposure, lifestyle, weather, history
+│   │   ├── prompts/             Gemini system and task prompts
+│   │   ├── routers/             HTTP endpoints
+│   │   ├── schemas/             Pydantic request and response models
+│   │   └── services/            orchestration, Gemini, grounding, database, auth, relay
+│   └── tests/                   pytest suite
+├── frontend/
+│   ├── src/
+│   │   ├── pages/               landing, sign-up and log-in
+│   │   ├── Dashboard.tsx        app shell with the seven views
+│   │   ├── components/          views and widgets
+│   │   ├── hooks/ lib/          state, API client, i18n, theme, relay
+│   │   └── __tests__/           Vitest + Testing Library + axe
+│   ├── public/                  manifest, icons, service worker
+│   └── vercel.json              Vercel build, headers and /api proxy
+├── mobile/                      Capacitor Android shell and branding scripts
+├── docs/screenshots/            images used in this README
+├── .github/workflows/           CI and Android build
+├── Dockerfile                   multi-stage build: frontend + API in one image
+└── render.yaml                  Render blueprint
+```
+
+### API at a glance
+
+| Method | Path | What it does |
+|---|---|---|
+| GET | `/api/air` | Live NAQI, pollutants, smog trap, best window, forecast for a place |
+| GET | `/api/geocode` | Place search (Open-Meteo + Photon) |
+| GET | `/api/history`, `/api/history/day` | History, records and a single day hour by hour |
+| POST | `/api/plan`, `/api/indoor`, `/api/commute`, `/api/civic` | Today's plan, home air, commute comparison, civic letter |
+| POST | `/api/routine`, `/api/assistant` | Low-emission routine and the AI assistant |
+| POST | `/api/shield`, `/api/shield/demo` | Family Health Shield (signed in) and the demo family |
+| POST/GET/PUT | `/api/auth/*`, `/api/family` | Sign-up, log-in, log-out, current user, demo account, family |
+| GET/POST/PUT/DELETE | `/api/communities/*` | Create, join, view, pledge, leave |
+| POST | `/api/relay` | Provider data fetched by the browser when a provider refuses the server |
+| GET | `/api/health` | Status, AI model chain and last AI error |
+
+## Formulas and sources
+
+All constants live in [`backend/app/data/assumptions.json`](backend/app/data/assumptions.json), each with its source.
+
+- **NAQI (CPCB, 2014):** `I = Ilo + (C − Blo) × (Ihi − Ilo) / (Bhi − Blo)` per pollutant; the NAQI is the highest sub-index, using 24-hour means when at least 16 of the last 24 hours are available.
+- **Winter smog trap:** temperature < 15 °C, wind < 8 km/h and PM2.5 > 90 µg/m³.
+- **Risk tiers:** by NAQI band; children, seniors and anyone with a condition move one tier earlier (CPCB health statements); lung or heart conditions during a smog trap move one more.
+- **Best window:** lowest mean forecast PM2.5 over 2 consecutive hours between 06:00 and 21:00.
+- **Purifier sizing:** `required CADR (m³/h) = length × width × height × 5` air changes per hour.
+- **Commute dose:** `PM2.5 at departure × microenvironment factor × breathing rate × hours` (US EPA Exposure Factors Handbook; Goel et al. 2015, Delhi).
+- **Commute CO₂:** `km × per-passenger emission factor` (India GHG Program 2015). The recommendation never raises CO₂.
 
 ---
 
-## Gen AI usage (for the submission form)
+<div align="center">
 
-**Service:** Google Gemini 2.5 Flash via the `google-genai` SDK, called from the FastAPI backend.
-**Architecture:** "Deterministic code calculates, Gemini explains." Python engines compute CPCB NAQI, the winter inversion flag, the best outdoor window and each member's risk tier. Gemini receives verified JSON inside XML delimiters, returns schema-locked JSON, and its output is checked so every number matches the verified data before it is shown.
-**Where:** (1) Family Health Shield: personalised smog alerts, stay-safe checklists, care-plan reminders and the 30-second emergency doctor handoff script; (2) Today's plan headline and steps; (3) indoor air planner explanations; (4) commute trade-off explanations; (5) RWA / ward-office civic notes; all in English, Hindi, Tamil, Bengali or Marathi.
+Built by **ABISHEK** ([@abishekss2007](https://github.com/abishekss2007)).
 
-*EkoSafe gives general air-quality guidance, not medical advice.*
+*EkoSafe gives general air-quality guidance, not medical advice. In an emergency call 108 or 112.*
+
+</div>
