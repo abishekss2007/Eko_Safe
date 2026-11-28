@@ -79,7 +79,7 @@ const SAVE_STATUS = {
 
 const VIEWS = [
   { id: "today", label: "Today", title: "Today", Icon: Sparkles },
-  { id: "ask", label: "Ask AI", title: "Ask SaansSafe AI", Icon: Bot },
+  { id: "ask", label: "Ask AI", title: "Ask EkoSafe AI", Icon: Bot },
   { id: "family", label: "Family", title: "Family & SOS", Icon: ShieldCheck },
   { id: "history", label: "History", title: "Weather and air history", Icon: History },
   { id: "commute", label: "Commute", title: "Cleaner commute", Icon: TrainFront },
@@ -256,11 +256,11 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
         aria-label="App sections"
         className="tabbar nav-float fixed inset-x-3 z-30 mx-auto max-w-xl rounded-[30px] border lg:inset-y-4 lg:left-4 lg:right-auto lg:mx-0 lg:flex lg:w-64 lg:max-w-none lg:flex-col lg:overflow-y-auto lg:rounded-[28px] lg:px-4 lg:py-6"
       >
-        <Link href="/" className="mb-8 hidden items-center gap-2 px-3 text-xl font-black text-slate-950 lg:flex" aria-label="SaansSafe home">
+        <Link href="/" className="mb-8 hidden items-center gap-2 px-3 text-xl font-black text-slate-950 lg:flex" aria-label="EkoSafe home">
           <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-iris-light to-iris text-snow">
             <Wind size={20} />
           </span>
-          SaansSafe
+          EkoSafe
         </Link>
         <ul className="relative mx-auto grid max-w-xl grid-cols-7 items-end px-1 pb-1 lg:pb-0 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-0">
           {VIEWS.map((v, i) => {
@@ -277,7 +277,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
                     className="float-bob -mt-8 mb-2 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#f5f5f9] to-[#dadfe7] text-iris shadow-[0_8px_20px_rgba(0,0,0,0.35),inset_0_2px_0_rgba(255,255,255,0.9)] ring-[3px] ring-white/40 transition active:scale-95"
                   >
                     <Bot aria-hidden="true" size={30} strokeWidth={2.25} />
-                    <span className="sr-only">Ask SaansSafe AI</span>
+                    <span className="sr-only">Ask EkoSafe AI</span>
                   </button>
                 </li>
               ),
@@ -321,12 +321,12 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
             <Link
               href="/"
               className="flex items-center gap-2 text-lg font-black text-slate-950 lg:hidden max-[420px]:[header:has(.install-icon)_&]:hidden"
-              aria-label="SaansSafe home"
+              aria-label="EkoSafe home"
             >
               <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-iris-light to-iris text-snow">
                 <Wind size={18} />
               </span>
-              <span className="hidden sm:inline">SaansSafe</span>
+              <span className="hidden sm:inline">EkoSafe</span>
             </Link>
             <p className="hidden text-2xl font-bold text-slate-900 lg:block" aria-hidden="true">
               {current.title}
@@ -373,7 +373,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
         </header>
 
         <main id="main" tabIndex={-1} className={`mx-auto max-w-6xl px-4 pb-36 pt-4 lg:px-6 lg:pb-12 lg:pt-6 2xl:max-w-[1480px] ${demo.active ? "!pb-60" : ""}`}>
-          <h1 className="sr-only">SaansSafe family smog dashboard</h1>
+          <h1 className="sr-only">EkoSafe family smog dashboard</h1>
 
           <div
             hidden={view !== "today"}
@@ -454,7 +454,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
                 </Section>
                 <section aria-labelledby="ask-teaser-title" className="card p-5">
                   <h2 id="ask-teaser-title" className="mb-2 flex items-center gap-2 text-lg font-semibold text-slate-950">
-                    <Bot aria-hidden="true" size={20} className="text-iris" /> Ask SaansSafe AI
+                    <Bot aria-hidden="true" size={20} className="text-iris" /> Ask EkoSafe AI
                   </h2>
                   <p className="mb-3 text-slate-700">
                     Personal answers for your place, family and lifestyle, with the impact of every choice.
@@ -484,13 +484,13 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
             }}
             role="region"
             tabIndex={-1}
-            aria-label="Ask SaansSafe AI"
+            aria-label="Ask EkoSafe AI"
             id="ask"
             className={`view-enter ${view === "ask" ? "grid" : "hidden"} gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start`}
           >
             <Section
               id="assistant-panel"
-              title="Ask SaansSafe AI"
+              title="Ask EkoSafe AI"
               description={`A Gemini-powered assistant for ${place.name}: routines, indoor air, cleaner travel and greener choices, with the impact of each.`}
               icon={<MessageCircleQuestion aria-hidden="true" />}
             >
@@ -707,7 +707,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
 
           <footer className="mt-10 border-t border-slate-900/10 pt-6">
             <p className="text-sm text-slate-700">
-              SaansSafe gives general air-quality guidance, not medical advice. It does not diagnose or prescribe. In an
+              EkoSafe gives general air-quality guidance, not medical advice. It does not diagnose or prescribe. In an
               emergency call {AMBULANCE} or {EMERGENCY}, or your doctor. Air data: Open-Meteo (CAMS). Index: CPCB NAQI.
               Advice language: {LANGUAGES.find((l) => l.code === language)?.label}.
             </p>

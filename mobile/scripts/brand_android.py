@@ -1,4 +1,4 @@
-"""Puts the SaansSafe icon and night-sky splash into the generated Android project.
+"""Puts the EkoSafe icon and night-sky splash into the generated Android project.
 
 Run after `npx cap add android`:  python scripts/brand_android.py   (needs Pillow)
 """
@@ -37,4 +37,4 @@ for png in RES.glob("drawable*/splash.png"):
     splash(png)
 background = RES / "values" / "ic_launcher_background.xml"
 background.write_text(background.read_text().replace("#FFFFFF", "#2E335A"))
-print("SaansSafe icon and splash applied.")
+print("EkoSafe icon and splash applied.")

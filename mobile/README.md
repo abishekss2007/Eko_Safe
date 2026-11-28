@@ -1,18 +1,18 @@
-# SaansSafe for Android
+# EkoSafe for Android
 
-A small Capacitor app that opens your SaansSafe server full screen, with the SaansSafe icon, a night-sky splash
+A small Capacitor app that opens your EkoSafe server full screen, with the EkoSafe icon, a night-sky splash
 and an offline page that still lets you call 108 or 112. The app itself is the same web app, so every feature
 and every update on the server shows up in the phone app at once.
 
-You can also skip the APK: open SaansSafe in Chrome on Android and tap **Install** (or the ⋮ menu → *Add to Home
+You can also skip the APK: open EkoSafe in Chrome on Android and tap **Install** (or the ⋮ menu → *Add to Home
 screen*). On iPhone use Safari → Share → *Add to Home Screen*. Both need the server on **https**.
 
 ## Get an APK without installing Android Studio
 
 1. On GitHub open **Actions → Android app → Run workflow**.
-2. Enter the address of your SaansSafe server (for example `https://saanssafe.example.com`, or your laptop on the
+2. Enter the address of your EkoSafe server (for example `https://ekosafe.example.com`, or your laptop on the
    same Wi-Fi such as `http://192.168.1.20:8080`).
-3. When the run finishes, download **saanssafe-debug-apk** from the run page, copy `app-debug.apk` to the phone
+3. When the run finishes, download **ekosafe-debug-apk** from the run page, copy `app-debug.apk` to the phone
    and open it (allow "Install unknown apps" once).
 
 ## Build it yourself

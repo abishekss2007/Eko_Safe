@@ -1,4 +1,4 @@
-"""SaansSafe API: FastAPI app factory."""
+"""EkoSafe API: FastAPI app factory."""
 
 import logging
 from collections.abc import AsyncIterator
@@ -66,7 +66,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         client = http_client or httpx.AsyncClient(
-            timeout=settings.upstream_timeout_s, headers={"User-Agent": "SaansSafe/1.0"}
+            timeout=settings.upstream_timeout_s, headers={"User-Agent": "EkoSafe/1.0"}
         )
         model = narrative_model or build_narrative_model(settings)
         air_service = AirService(client, settings)
@@ -102,7 +102,7 @@ def create_app(
                 await client.aclose()
 
     app = FastAPI(
-        title="SaansSafe API",
+        title="EkoSafe API",
         version="1.0.0",
         lifespan=lifespan,
         docs_url="/docs" if settings.enable_api_docs else None,

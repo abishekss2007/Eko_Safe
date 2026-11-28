@@ -1,4 +1,4 @@
-// SaansSafe service worker: keeps the app shell and the last air reading available offline.
+// EkoSafe service worker: keeps the app shell and the last air reading available offline.
 // SOS phone numbers live in localStorage, so the SOS panel works offline too.
 // Bump these names whenever caching rules change: activate() deletes every other cache.
 const SHELL = "saanssafe-shell-v3";

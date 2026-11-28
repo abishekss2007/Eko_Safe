@@ -1,4 +1,4 @@
-// Points the app at your SaansSafe server: `npm run server -- https://saanssafe.example.com`.
+// Points the app at your EkoSafe server: `npm run server -- https://ekosafe.example.com`.
 // The app opens <url>/app full screen. Plain http (for a laptop on your Wi-Fi) works, but the phone then
 // blocks location and notifications for the page, so prefer an https address.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -24,4 +24,4 @@ const config = JSON.parse(readFileSync(file, "utf8"));
 config.server.url = `${url.origin}/app`;
 config.server.cleartext = url.protocol === "http:";
 writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`);
-console.log(`SaansSafe app will open ${config.server.url}`);
+console.log(`EkoSafe app will open ${config.server.url}`);

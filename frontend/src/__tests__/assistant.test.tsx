@@ -47,7 +47,7 @@ describe("AssistantChat", () => {
   it("types a question and shows a readable error when the service fails", async () => {
     stubFetch({ "/api/assistant": { status: 503 } });
     render(<AssistantChat context={CONTEXT} placeName="New Delhi" lifestyle={null} members={[]} show={(t) => t} />);
-    await userEvent.type(screen.getByLabelText("Ask the SaansSafe assistant"), "Can I run today?{Enter}");
+    await userEvent.type(screen.getByLabelText("Ask the EkoSafe assistant"), "Can I run today?{Enter}");
     expect(await screen.findByRole("alert")).toHaveTextContent(/temporarily unavailable/);
     expect(screen.getByText("Can I run today?")).toBeInTheDocument();
   });
@@ -146,7 +146,7 @@ describe("Ask AI in the app", () => {
         </LanguageProvider>
       </AuthProvider>,
     );
-    await userEvent.click(await screen.findByRole("button", { name: "Ask SaansSafe AI" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Ask EkoSafe AI" }));
     expect(await screen.findByRole("heading", { name: "Your low-emission routine" })).toBeVisible();
     expect(await screen.findByText(/Switch your commute to save 12 kg CO₂ a week/)).toBeInTheDocument();
     expect(fetchMock.mock.calls.some(([u]) => String(u) === "/api/routine")).toBe(true);

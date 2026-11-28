@@ -26,7 +26,7 @@ DEMO_MEMBERS = [
 ]
 
 DISCLAIMER = (
-    "SaansSafe gives general air-quality guidance, not medical advice. It does not diagnose or "
+    "EkoSafe gives general air-quality guidance, not medical advice. It does not diagnose or "
     "prescribe. In an emergency call 108 or 112, or your doctor."
 )
 LEVEL_LABELS = {

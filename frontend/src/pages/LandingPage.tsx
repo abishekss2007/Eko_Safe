@@ -38,7 +38,7 @@ const STEPS = [
 export function LandingPage() {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    document.title = "SaansSafe: breathe safer through winter smog";
+    document.title = "EkoSafe: breathe safer through winter smog";
   }, []);
 
   return (
@@ -52,7 +52,7 @@ export function LandingPage() {
               <span aria-hidden="true" className={LOGO_MARK}>
                 <Wind size={20} />
               </span>
-              SaansSafe
+              EkoSafe
             </Link>
             <div className="flex flex-wrap items-center gap-2">
               <ThemeToggle className="btn text-snow hover:bg-snow/10" />
@@ -81,7 +81,7 @@ export function LandingPage() {
                   </span>
                 </h1>
                 <p className="mb-9 max-w-xl text-lg leading-relaxed text-[#ebebf5]/80 sm:text-xl">
-                  SaansSafe tells your family when it is safe to step out, who should stay in, what to do at home,
+                  EkoSafe tells your family when it is safe to step out, who should stay in, what to do at home,
                   and who to call when breathing gets hard. One plan, every morning.
                 </p>
                 <div className="flex flex-wrap gap-3">
@@ -191,7 +191,7 @@ export function LandingPage() {
 
       <footer className="border-t border-slate-900/10">
         <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-slate-700">
-          SaansSafe gives general air-quality guidance, not medical advice. In an emergency call 108 or 112. Air data:
+          EkoSafe gives general air-quality guidance, not medical advice. In an emergency call 108 or 112. Air data:
           Open-Meteo (CAMS). Index: CPCB NAQI.
         </p>
       </footer>
