@@ -1,14 +1,15 @@
 # SaansSafe
 
-**Winter smog alerts, safe outdoor windows and a one-tap family SOS, for Indian cities.**
+**A GenAI urban air quality assistant for families and communities: winter smog alerts, low-emission routines, indoor air hacks and sustainable alternatives tailored to your place and lifestyle, with the impact of every choice explained.**
 
 Every winter, cold, still air traps smoke and dust over North Indian cities. NAQI goes past 400, and the people most at risk (grandparents with COPD, children with asthma, pregnant mothers) are the least likely to read an AQI chart. SaansSafe turns live air and weather data into three plain answers for a family:
 
 1. **How bad is it, and is smog being trapped right now?** (CPCB NAQI + winter inversion detector)
 2. **When is it safest to step out today?** (best 2-hour outdoor window)
 3. **What should each of us do, and who do we call if it goes wrong?** (Family Health Shield + SOS)
+4. **How do we change our routine, and what difference does it make?** (Ask SaansSafe AI chat, lifestyle routine with weekly CO₂ and PM2.5 savings, neighbourhood clean-air circles)
 
-> **Design principle: code calculates, Gemini explains.** Every number comes from deterministic, tested Python. Gemini 2.5 Flash only turns those verified numbers into calm, personal language, and the app checks its output before showing it.
+> **Design principle: code calculates, Gemini explains.** Every number comes from deterministic, tested Python. Gemini (a Flash-Lite model, with automatic fallbacks) answers questions and turns those verified numbers into calm, personal language, and the app checks its output before showing it.
 
 ---
 
@@ -16,6 +17,9 @@ Every winter, cold, still air traps smoke and dust over North Indian cities. NAQ
 
 | | Feature | What it does |
 |---|---|---|
+| 🤖 | **Ask SaansSafe AI** | A Gemini chat (the round middle button on phones, *Ask AI* on PC). Answers questions about routines, indoor air, cleaner travel and greener choices using today's air for the chosen place, the family's daily plan, their risk levels (as `Member_N` codes), their lifestyle and the cited emission factors, and gives up to 4 actions each with its **impact**, plus follow-up questions. Every number in an answer is checked against the verified data; a wrong answer gets one repair attempt, then a topic-aware rule-based answer is used. Earlier turns and the question sit in `<user_input>` as untrusted data. Health questions always point to 108/112 for red flags. 5 languages. |
+| 🌱 | **Low-emission routine for your lifestyle** | *About your day* (kept in the browser): commute mode, distance, days and time, outdoor exercise, cooking fuel, purifier, incense, diesel generator hours, waste burning. `engines/lifestyle.py` turns it into today's routine (move exercise into the clean window or indoors), indoor hacks, and sustainable switches (cleaner commute mode or time, LPG/induction, inverter or solar instead of diesel, composting), each with **weekly CO₂ (kg) and inhaled PM2.5 (µg) saved** computed from the commute engine and cited factors. Gemini explains each item's direct impact. |
+| 🏘️ | **Clean-air communities** | Signed-in users start a circle for a society, street or school and share an 8-character invite code. Every member gets the same **shared alert and daily plan** for the circle's place, a Gemini-written **group bulletin**, and **collective pledges** (no burning, shared trips, engine off, wet sweeping, checking on a neighbour, reporting burning) with today/week tallies and CO₂ saved by shared trips. Members see counts only, never each other's names or e-mails. |
 | F1 | **Live smog dashboard** | **Any place on Earth**: type-ahead search for cities, towns, villages, neighbourhoods and landmarks (Open-Meteo/GeoNames plus Photon/OpenStreetMap, merged and de-duplicated, add a state or country after a comma to narrow), 15 Indian quick picks, recent places, or geolocation. CPCB NAQI with colour + icon + text, PM2.5, PM10, temperature, wind and a **winter smog trap indicator** (temp < 15 °C, wind < 8 km/h, PM2.5 > 90 µg/m³). |
 | F1 | **Simulate severe winter smog** | One switch loads a fixed scenario (NAQI 418, 9 °C, 3 km/h) so alerts and SOS can be tested on any day, with no network call. |
 | F2 | **Best outdoor window** | Scans the next 24 h (06:00–21:00) for the cleanest contiguous 2-hour slot. Bar chart plus an accessible data table. |
@@ -51,16 +55,20 @@ backend/
       plan.py               today's family decision
       indoor.py             CADR sizing and budget-ranked home fixes
       exposure.py           commute dose (ug) and CO2 (kg) by mode and hour
+      lifestyle.py          lifestyle-aware routine, indoor hacks, sustainable switches, weekly impact
     prompts/                Gemini prompts (system + Family Health Shield)
     services/
       air_service.py        Open-Meteo client, rounded-coordinate TTL cache, simulation
-      gemini_service.py     google-genai wrapper, schema-locked JSON
+      gemini_service.py     google-genai wrapper (v1beta), schema-locked JSON, model fallback chain
+      assistant_service.py  AI chat and lifestyle routine + rule-based fallbacks
+      community_service.py  clean-air circles: shared alert, AI bulletin, pledges
       narrator.py           one Gemini path for every feature: cache, timeout, number check
       shield_service.py     Family Health Shield + rule-based fallback
       planner_service.py    plan, indoor, commute and civic + rule-based fallbacks
       grounding.py          "no invented numbers" checker
       sanitize.py           strips delimiters, phone numbers and e-mails from user text
-    routers/                /api/air, /api/geocode, /api/shield, /api/plan,
+    routers/                /api/air, /api/geocode, /api/shield, /api/plan, /api/assistant,
+                            /api/routine, /api/communities,
                             /api/indoor, /api/commute, /api/civic, /api/health
     security.py             CSP + security headers, body size cap, rate limiter
 ```
@@ -87,7 +95,8 @@ Files: `backend/app/prompts/system_base.py`, `backend/app/prompts/health_shield.
 - **Schema-locked output:** `response_schema` = Pydantic `ShieldNarrative`, `response_mime_type="application/json"`, `temperature=0.3`.
 - **Medical safety:** no prescribing, dosing or diagnosis (also checked in code); emergency escalation to 108/112; persistent disclaimer in the UI footer.
 - **Post-generation verification:** `grounding.py` rejects any reply with a number not found in the verified data. This is unit-tested, including Devanagari digits.
-- **Model chosen at deploy time:** `GEMINI_MODEL` (default `gemini-2.5-flash`).
+- **Model chosen at deploy time, with fallbacks:** `GEMINI_MODEL` (default `gemini-flash-lite-latest`) is tried first, then `GEMINI_FALLBACK_MODELS`. A model that answers 404 (retired, as `gemini-2.5-flash` now is for new keys) is skipped for the rest of the process; one that is busy (429/503) or slow falls through to the next, with one more pass after a short pause. Older 2.x models that reject `thinking_level` are retried without it.
+- **Observable:** `GET /api/health` reports whether AI is on, the model chain, the last model that answered and the last error (status and Google's message, never the key), so a missing or broken key is visible without reading logs.
 
 ---
 
@@ -206,7 +215,7 @@ Tests: `cd backend && pytest --cov` and `cd frontend && npm test`.
 
 ```bash
 gcloud run deploy saanssafe --source . --region asia-south1 --allow-unauthenticated \
-  --set-env-vars GEMINI_MODEL=gemini-2.5-flash \
+  --set-env-vars GEMINI_MODEL=gemini-flash-lite-latest \
   --set-secrets GEMINI_API_KEY=gemini-api-key:latest
 ```
 

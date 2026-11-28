@@ -11,8 +11,11 @@ interface Props {
 }
 
 /** Where to go after signing in. Only known in-app targets are allowed (no open redirect). */
+const NEXT_TARGETS = new Set(["family", "impact", "ask"]);
+
 function afterAuth(): string {
-  return new URLSearchParams(window.location.search).get("next") === "family" ? "/app#family" : "/app";
+  const next = new URLSearchParams(window.location.search).get("next") ?? "";
+  return NEXT_TARGETS.has(next) ? `/app#${next}` : "/app";
 }
 
 /** Sign-up and log-in share one accessible form. Errors are announced and focus moves to them. */

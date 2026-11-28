@@ -2,9 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -14,12 +15,34 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
     gemini_api_key: SecretStr | None = Field(default=None, description="Google AI Studio key; optional.")
-    gemini_model: str = Field(default="gemini-2.5-flash", min_length=1, max_length=64)
-    gemini_timeout_s: float = Field(default=12.0, gt=0, le=60)
-    gemini_temperature: float = Field(default=0.3, ge=0, le=1)
-    gemini_thinking_budget: int | None = Field(
-        default=0, ge=0, description="0 disables thinking for low latency; unset for model default."
+    gemini_model: str = Field(
+        default="gemini-flash-lite-latest",
+        min_length=1,
+        max_length=64,
+        description="Tried first. Retired names (e.g. gemini-2.5-flash) fall through to the fallbacks.",
     )
+    gemini_fallback_models: str = Field(
+        default="gemini-3.5-flash-lite,gemini-3.1-flash-lite,gemini-flash-latest",
+        max_length=300,
+        description="Comma-separated models tried in order when one is retired, busy or slow.",
+    )
+    gemini_timeout_s: float = Field(default=10.0, gt=0, le=60, description="Per model attempt.")
+    gemini_total_timeout_s: float = Field(default=30.0, gt=0, le=120, description="Whole call, across fallbacks.")
+    gemini_temperature: float = Field(default=0.3, ge=0, le=1)
+    gemini_thinking_level: Literal["minimal", "low", "medium", "high"] | None = Field(
+        default="low", description="Gemini 3 thinking level; low keeps replies around 2 seconds."
+    )
+
+    @field_validator("gemini_thinking_level", mode="before")
+    @classmethod
+    def _blank_level(cls, value: object) -> object:
+        return None if isinstance(value, str) and not value.strip() else value
+
+    @property
+    def gemini_models(self) -> tuple[str, ...]:
+        """The configured model, then the fallbacks, without repeats."""
+        names = [self.gemini_model, *self.gemini_fallback_models.split(",")]
+        return tuple(dict.fromkeys(n.strip() for n in names if n.strip()))
 
     air_cache_ttl_s: int = Field(default=20 * 60, ge=0)
     geocode_cache_ttl_s: int = Field(default=24 * 60 * 60, ge=0)

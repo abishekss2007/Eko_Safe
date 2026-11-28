@@ -32,6 +32,31 @@ CREATE TABLE IF NOT EXISTS households (
     data TEXT NOT NULL,
     updated_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS communities (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL UNIQUE,
+    place_name TEXT NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS community_members (
+    community_id INTEGER NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    joined_at INTEGER NOT NULL,
+    PRIMARY KEY (community_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS community_members_user ON community_members(user_id);
+CREATE TABLE IF NOT EXISTS community_pledges (
+    community_id INTEGER NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    action_id TEXT NOT NULL,
+    day TEXT NOT NULL,
+    PRIMARY KEY (community_id, user_id, action_id, day)
+);
+CREATE INDEX IF NOT EXISTS community_pledges_day ON community_pledges(community_id, day);
 """
 
 # Row level security is on with no policies, so Supabase's public Data API (anon and
@@ -59,12 +84,42 @@ CREATE TABLE IF NOT EXISTS households (
 );
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+CREATE TABLE IF NOT EXISTS communities (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL UNIQUE,
+    place_name TEXT NOT NULL,
+    latitude DOUBLE PRECISION NOT NULL,
+    longitude DOUBLE PRECISION NOT NULL,
+    created_by BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    created_at BIGINT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS community_members (
+    community_id BIGINT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    joined_at BIGINT NOT NULL,
+    PRIMARY KEY (community_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS community_members_user ON community_members(user_id);
+CREATE TABLE IF NOT EXISTS community_pledges (
+    community_id BIGINT NOT NULL REFERENCES communities(id) ON DELETE CASCADE,
+    user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    action_id TEXT NOT NULL,
+    day TEXT NOT NULL,
+    PRIMARY KEY (community_id, user_id, action_id, day)
+);
+CREATE INDEX IF NOT EXISTS community_pledges_day ON community_pledges(community_id, day);
 ALTER TABLE households ENABLE ROW LEVEL SECURITY;
+ALTER TABLE communities ENABLE ROW LEVEL SECURITY;
+ALTER TABLE community_members ENABLE ROW LEVEL SECURITY;
+ALTER TABLE community_pledges ENABLE ROW LEVEL SECURITY;
 """
 
 
 class Cursor(Protocol):
     def fetchone(self) -> Any: ...
+
+    def fetchall(self) -> list[Any]: ...
 
 
 class Connection(Protocol):

@@ -3,6 +3,8 @@
 from fastapi import Request
 
 from app.services.air_service import AirService
+from app.services.assistant_service import AssistantService
+from app.services.community_service import CommunityService
 from app.services.family_service import FamilyService
 from app.services.history_service import HistoryService
 from app.services.planner_service import PlannerService
@@ -31,4 +33,14 @@ def get_family_service(request: Request) -> FamilyService:
 
 def get_history_service(request: Request) -> HistoryService:
     service: HistoryService = request.app.state.history_service
+    return service
+
+
+def get_assistant_service(request: Request) -> AssistantService:
+    service: AssistantService = request.app.state.assistant_service
+    return service
+
+
+def get_community_service(request: Request) -> CommunityService:
+    service: CommunityService = request.app.state.community_service
     return service

@@ -50,7 +50,7 @@ def grounded_reply(prompt: str) -> ShieldNarrative:
 async def test_health_reports_ai_status() -> None:
     async with api_client() as client:
         response = await client.get("/api/health")
-    assert response.json() == {"status": "ok", "ai_enabled": False}
+    assert response.json() == {"status": "ok", "ai_enabled": False, "ai": {"enabled": False}}
 
 
 async def test_security_headers_present() -> None:

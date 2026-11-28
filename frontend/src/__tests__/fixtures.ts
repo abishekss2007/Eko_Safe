@@ -1,4 +1,4 @@
-import type { AirReport, CivicResponse, DayDetail, DaySummary, HistoryReport, CommuteResponse, IndoorResponse, PlanResponse, ShieldResponse } from "../types";
+import type { AirReport, AssistantResponse, CivicResponse, CommunityDetail, DayDetail, DaySummary, HistoryReport, CommuteResponse, IndoorResponse, PlanResponse, RoutineResponse, ShieldResponse } from "../types";
 
 export const AIR: AirReport = {
   location: { latitude: 28.61, longitude: 77.21, timezone: "Asia/Kolkata" },
@@ -223,7 +223,84 @@ export const DAY: DayDetail = {
   sources: HISTORY.sources,
 };
 
+export const ROUTINE: RoutineResponse = {
+  air: AIR,
+  routine: {
+    stance: "stay_in",
+    suggestions: [
+      {
+        id: "exercise_indoors",
+        kind: "routine",
+        title: "Move your morning workout indoors today",
+        when: null,
+        impact: "high",
+        reason: "Exercise doubles how much air you breathe.",
+        co2_saved_kg_week: null,
+        dose_saved_ug_week: null,
+      },
+      {
+        id: "commute_switch",
+        kind: "sustainable",
+        title: "Go by metro at 11:00",
+        when: "11:00",
+        impact: "high",
+        reason: "Your 12 km trip by petrol car alone means 93.4 ug of PM2.5.",
+        co2_saved_kg_week: 12,
+        dose_saved_ug_week: 559,
+      },
+    ],
+    co2_saved_kg_week: 12,
+    dose_saved_ug_week: 559,
+  },
+  narrative: {
+    headline: "Switch your commute to save 12 kg CO2 a week.",
+    explanations: ["Indoors, you breathe less smog.", "The metro cuts your dose and emissions."],
+  },
+  narrative_source: "gemini",
+};
+
+export const ASSISTANT: AssistantResponse = {
+  reply: {
+    answer: "Severe smog today (NAQI 418). Take the metro at 11:00 instead of driving.",
+    actions: [{ title: "Go by metro at 11:00", impact: "Saves 12 kg CO2 a week." }],
+    follow_ups: ["When is the cleanest time to go out?"],
+  },
+  source: "gemini",
+  topic: "commute",
+  naqi: 418,
+  category: "Severe",
+};
+
+export const COMMUNITY: CommunityDetail = {
+  community: {
+    id: 7,
+    name: "Sunrise Apartments",
+    code: "ABCD2345",
+    place_name: "New Delhi",
+    latitude: 28.61,
+    longitude: 77.21,
+    members: 3,
+    is_creator: true,
+  },
+  naqi: 418,
+  category: "Severe",
+  color: "#c00000",
+  alert: true,
+  plan: PLAN.plan,
+  actions: [
+    { id: "shared_trip", title: "Took the metro, bus or a carpool instead of driving alone", today: 2, week: 5, mine_today: false, co2_kg_per_pledge: 2 },
+    { id: "no_burning", title: "No burning of leaves, garbage or wood today", today: 1, week: 4, mine_today: true, co2_kg_per_pledge: null },
+  ],
+  collective: { members: 3, active_today: 2, pledges_week: 9, co2_saved_kg_week: 10 },
+  bulletin: { headline: "Severe smog today (NAQI 418): keep children indoors.", points: ["Go out only 14:00-16:00.", "No burning.", "9 pledges this week."] },
+  bulletin_source: "gemini",
+  day: "2026-11-28",
+};
+
 const ROUTES: [string, unknown][] = [
+  ["/api/routine", ROUTINE],
+  ["/api/assistant", ASSISTANT],
+  ["/api/communities", []],
   ["/api/shield", SHIELD],
   ["/api/plan", PLAN],
   ["/api/indoor", INDOOR],

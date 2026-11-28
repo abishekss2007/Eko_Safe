@@ -26,5 +26,8 @@ def _empty_postgres() -> Iterator[None]:
     if url:
         with psycopg.connect(url, autocommit=True) as conn:
             conn.execute(POSTGRES_SCHEMA)
-            conn.execute("TRUNCATE households, sessions, users RESTART IDENTITY")
+            conn.execute(
+                "TRUNCATE community_pledges, community_members, communities, households, sessions, users "
+                "RESTART IDENTITY"
+            )
     yield

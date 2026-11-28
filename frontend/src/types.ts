@@ -370,3 +370,106 @@ export interface DayDetail {
   hours: HourPoint[];
   sources: string[];
 }
+
+// ---------------- Lifestyle routine and AI assistant ----------------
+
+export interface Lifestyle {
+  commute_mode: Mode | null;
+  commute_km: number;
+  commute_days: number;
+  departure: string;
+  exercise: "none" | "morning" | "evening";
+  cooking_fuel: "lpg" | "induction" | "solid_fuel";
+  has_purifier: boolean;
+  incense_or_coil: boolean;
+  diesel_generator_hours_week: number;
+  burns_waste: boolean;
+}
+
+export type SuggestionKind = "routine" | "indoor" | "sustainable";
+
+export interface Suggestion {
+  id: string;
+  kind: SuggestionKind;
+  title: string;
+  when: string | null;
+  impact: "high" | "medium" | "low";
+  reason: string;
+  co2_saved_kg_week: number | null;
+  dose_saved_ug_week: number | null;
+}
+
+export interface RoutineResponse {
+  air: AirReport;
+  routine: {
+    stance: "stay_in" | "limit" | "normal";
+    suggestions: Suggestion[];
+    co2_saved_kg_week: number;
+    dose_saved_ug_week: number;
+  };
+  narrative: { headline: string; explanations: string[] };
+  narrative_source: NarrativeSource;
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface AssistantRequest extends Located {
+  message: string;
+  history: ChatTurn[];
+  lifestyle: Lifestyle | null;
+  members: MemberPayload[];
+  place_name: string;
+}
+
+export interface AssistantReply {
+  answer: string;
+  actions: { title: string; impact: string }[];
+  follow_ups: string[];
+}
+
+export interface AssistantResponse {
+  reply: AssistantReply;
+  source: NarrativeSource;
+  topic: string;
+  naqi: number;
+  category: string;
+}
+
+// ---------------- Community circles ----------------
+
+export interface CommunitySummary {
+  id: number;
+  name: string;
+  code: string;
+  place_name: string;
+  latitude: number;
+  longitude: number;
+  members: number;
+  is_creator: boolean;
+}
+
+export interface CommunityAction {
+  id: string;
+  title: string;
+  today: number;
+  week: number;
+  mine_today: boolean;
+  co2_kg_per_pledge: number | null;
+}
+
+export interface CommunityDetail {
+  community: CommunitySummary;
+  naqi: number;
+  category: string;
+  color: string;
+  alert: boolean;
+  plan: PlanResponse["plan"];
+  actions: CommunityAction[];
+  collective: { members: number; active_today: number; pledges_week: number; co2_saved_kg_week: number };
+  bulletin: { headline: string; points: string[] };
+  bulletin_source: NarrativeSource;
+  day: string;
+}
