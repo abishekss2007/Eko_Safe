@@ -65,6 +65,16 @@ class Settings(BaseSettings):
     )
 
     auth_rate_limit: str = "10/minute"
+    # Limits that hold even if a caller fakes or rotates its IP address (services/guards.py).
+    login_max_failures: int = Field(default=5, ge=1, description="Wrong passwords per e-mail before a lockout.")
+    login_lockout_s: int = Field(default=15 * 60, ge=1, description="Window for counting wrong passwords.")
+    signups_per_hour: int = Field(default=300, ge=1, description="New accounts per hour across the whole server.")
+    ai_calls_per_minute: int = Field(
+        default=60, ge=1, description="Gemini calls per minute across all visitors; beyond it, rules text is used."
+    )
+    hash_concurrency: int = Field(
+        default=2, ge=1, le=16, description="Password hashes at once (each needs 16 MB; Render free has 512 MB)."
+    )
     database_url: SecretStr | None = Field(
         default=None, description="Postgres URL (e.g. Supabase). Unset uses the SQLite file below."
     )

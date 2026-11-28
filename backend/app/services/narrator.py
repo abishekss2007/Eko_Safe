@@ -17,6 +17,7 @@ from app.config import Settings
 from app.services.cache import TTLCache
 from app.services.gemini_service import NarrativeModel, describe_error
 from app.services.grounding import allowed_numbers, mentions_dosing, ungrounded_numbers
+from app.services.guards import SlidingWindow
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,9 @@ class Narrator:
         self._model = model
         self._timeout = settings.gemini_total_timeout_s
         self._cache: TTLCache[str, BaseModel] = TTLCache(settings.ai_cache_ttl_s)
+        # A server-wide ceiling on Gemini calls, so no flood of visitors (or of faked IP addresses)
+        # can run through the API quota or bill. Over it, callers get the rules-based text.
+        self._budget = SlidingWindow(settings.ai_calls_per_minute, 60)
         self.rejected: str | None = None
 
     @property
@@ -69,6 +73,9 @@ class Narrator:
 
     async def _generate[T: BaseModel](self, schema: type[T], system: str, prompt: str) -> T | None:
         if self._model is None:
+            return None
+        if not self._budget.take():
+            logger.warning("Gemini budget used up for this minute; using rules text (%s)", schema.__name__)
             return None
         try:
             return await asyncio.wait_for(self._model.generate(system, prompt, schema), self._timeout)

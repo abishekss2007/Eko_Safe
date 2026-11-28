@@ -25,6 +25,7 @@ from app.services.community_service import CommunityService
 from app.services.database import open_database
 from app.services.family_service import FamilyService
 from app.services.gemini_service import NarrativeModel, build_narrative_model
+from app.services.guards import LoginGuard, SlidingWindow
 from app.services.history_service import HistoryService
 from app.services.narrator import Narrator
 from app.services.planner_service import PlannerService
@@ -52,6 +53,18 @@ class SpaStaticFiles(StaticFiles):
         else:
             response.headers["Cache-Control"] = "no-cache"
         return response
+
+
+def _install_guards(app: FastAPI, settings: Settings) -> None:
+    """Account abuse limits that hold even when a caller fakes its IP address (services/guards.py)."""
+    demo_email = settings.demo_email.strip().lower()
+    app.state.demo_account = None
+    app.state.login_guard = LoginGuard(
+        settings.login_max_failures,
+        settings.login_lockout_s,
+        exempt=frozenset({demo_email}) if settings.demo_account else frozenset(),
+    )
+    app.state.signup_budget = SlidingWindow(settings.signups_per_hour, 60 * 60)
 
 
 def create_app(
@@ -82,10 +95,12 @@ def create_app(
         database_url = settings.database_url.get_secret_value() if settings.database_url else None
         database = await open_database(database_url, settings.database_path)
         logger.info("Accounts database: %s", database.engine)
-        app.state.auth_service = AuthService(database, settings.session_days)
+        app.state.auth_service = AuthService(
+            database, settings.session_days, hash_concurrency=settings.hash_concurrency
+        )
         app.state.family_service = FamilyService(app.state.auth_service)
         app.state.community_service = CommunityService(app.state.auth_service, air_service, narrator)
-        app.state.demo_account = None
+        _install_guards(app, settings)
         if settings.demo_account:
             demo = DemoAccount(
                 email=settings.demo_email.strip().lower(), password=settings.demo_password.get_secret_value()

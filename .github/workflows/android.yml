@@ -1,15 +1,15 @@
 name: Android app
 
 # Builds an installable debug APK of the EkoSafe app (a Capacitor shell that opens your server).
-# Run it from the Actions tab with your server address; pull requests build it against the
-# Android emulator's address just to check that the build works.
+# Run it from the Actions tab (it opens the live site, https://ekosafe.vercel.app, unless you give
+# another address); pull requests build the same live-site app to check that the build works.
 on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "EkoSafe server the app opens, e.g. https://ekosafe.example.com or http://192.168.1.20:8080"
+        description: "EkoSafe server the app opens: the live site, or your laptop such as http://192.168.1.20:8080"
         required: true
-        default: "http://192.168.1.20:8080"
+        default: "https://ekosafe.vercel.app"
   pull_request:
     paths: ["mobile/**", ".github/workflows/android.yml"]
 

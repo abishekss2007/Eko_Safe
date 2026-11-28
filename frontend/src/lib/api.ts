@@ -40,14 +40,15 @@ export class ApiError extends Error {
 
 /** A safe, human message: the server's own text for 4xx, generic text otherwise. */
 async function errorMessage(response: Response): Promise<string> {
-  if (response.status === 429) return "Too many requests. Please wait a minute and try again.";
   if (response.status >= 500) return "The service is temporarily unavailable. Please try again.";
   if (response.status === 422) return "Please check the details and try again.";
   const detail = await response
     .json()
     .then((b: { detail?: unknown }) => b.detail)
     .catch(() => undefined);
-  return typeof detail === "string" ? detail : "The request could not be processed.";
+  if (typeof detail === "string") return detail; // e.g. an account lockout says how long to wait
+  if (response.status === 429) return "Too many requests. Please wait a minute and try again.";
+  return "The request could not be processed.";
 }
 
 /** Provider requests the API asks this browser to make (see lib/relay.ts), if any. */
