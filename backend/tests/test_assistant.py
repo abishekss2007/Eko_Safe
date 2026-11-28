@@ -127,6 +127,8 @@ async def test_assistant_validation(body: dict[str, Any]) -> None:
     ("message", "topic"),
     [
         ("can my asthmatic son walk to school", "health"),
+        ("What's a low-emission way to get to work today?", "commute"),
+        ("should I take a cab or the train", "commute"),
         ("best purifier for my bedroom", "indoor"),
         ("is solar better than my diesel generator", "sustainable"),
         ("how do we stop burning in our society", "sustainable"),

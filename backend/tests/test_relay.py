@@ -132,6 +132,18 @@ def test_hub_expires_and_caps_entries() -> None:
     assert not hub.blocked("https://photon.komoot.io/api/")
 
 
+def test_hub_rejected_upload_keeps_earlier_payloads_and_resend_is_not_double_counted() -> None:
+    hub = RelayHub(max_bytes_per_id=40)
+    request = ProviderRequest.of("https://api.open-meteo.com/v1/forecast", {"latitude": 1})
+    other = ProviderRequest.of("https://api.open-meteo.com/v1/forecast", {"latitude": 2})
+    relay_id = hub.add(None, [(request, {"a": "x" * 10})])
+    for _ in range(3):  # re-sending the same request replaces it instead of growing the total
+        assert hub.add(relay_id, [(request, {"a": "x" * 10})]) == relay_id
+    with pytest.raises(ValueError):
+        hub.add(relay_id, [(other, {"b": "y" * 40})])
+    assert hub.get(relay_id) == {request.key: {"a": "x" * 10}}
+
+
 async def test_history_asks_for_missing_air_in_the_background(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(history_service, "utc_now", lambda: NOW)
     calls: list[httpx.Request] = []

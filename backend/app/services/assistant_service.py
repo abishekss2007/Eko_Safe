@@ -32,7 +32,10 @@ from app.services.planner_service import air_facts, window_text
 
 _TOPIC_WORDS = {
     "health": "breath|asthma|cough|chest|wheez|inhaler|copd|heart|pregnan|elder|sick|symptom",
-    "commute": r"commut|office|travel|drive|car\b|bike|scooter|metro|bus|auto|carpool|cycle|walk to",
+    "commute": (
+        r"commut|office|to work|get to|travel|drive|car\b|cab\b|taxi|bike|scooter|metro|train|bus|auto|carpool|"
+        r"cycle|walk to"
+    ),
     "indoor": "indoor|home|room|purifier|filter|window|cook|kitchen|incense|coil|mop|sweep|hack",
     "sustainable": "sustain|green|eco|carbon|co2|emission|solar|generator|diesel|compost|burn|alternativ",
     "community": "communit|neighbou?r|society|rwa|colony|ward|complain|together",
@@ -107,8 +110,10 @@ def rules_reply(topic: str, air: AirReport, plan: DailyPlan, routine: RoutinePla
         )
     elif topic == "commute" and not actions:
         answer = (
-            f"{head} Add your usual trip under 'About your day' (mode and distance) and I will compare modes "
-            f"and times. Today's cleanest window is {window}."
+            f"{head} Travel in today's cleanest window ({window}) if you can. Metro, bus or a shared ride emit "
+            "far less CO2 per person than driving alone; in a car keep windows shut with air recirculating, and "
+            "on a two-wheeler or on foot wear a well-fitted N95. Add your usual trip under 'About your day' "
+            "(mode and distance) and I will compare modes and times with numbers."
         )
     elif not actions and topic in {"indoor", "sustainable"}:
         answer = (

@@ -121,17 +121,17 @@ class RelayHub:
 
     def add(self, relay_id: str | None, entries: list[tuple[ProviderRequest, Json]]) -> str:
         """Store payloads under `relay_id` (or a new id) and return the id."""
-        current = self.get(relay_id) if relay_id else None
-        if relay_id is None or current is None:
-            relay_id, current = secrets.token_urlsafe(16), {}
+        stored = self.get(relay_id) if relay_id else None
+        if relay_id is None or stored is None:
+            relay_id, stored = secrets.token_urlsafe(16), {}
         rid: str = relay_id
-        size = self._store[rid][1] if rid in self._store else 0
-        for request, data in entries:
-            current[request.key] = data
-            size += len(json.dumps(data, separators=(",", ":")))
+        # Work on a copy so a rejected (oversized) upload leaves the stored payloads untouched,
+        # and measure the merged result so a re-sent request is not counted twice.
+        merged = {**stored, **{request.key: data for request, data in entries}}
+        size = sum(len(json.dumps(data, separators=(",", ":"))) for data in merged.values())
         if size > self._max_bytes_per_id:
             raise ValueError("Relayed data is too large")
-        self._store[rid] = (self._clock() + self._ttl, size, current)
+        self._store[rid] = (self._clock() + self._ttl, size, merged)
         self._store.move_to_end(rid)
         while len(self._store) > self._max_ids or sum(i[1] for i in self._store.values()) > self._max_total:
             self._store.popitem(last=False)
