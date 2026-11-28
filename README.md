@@ -1,13 +1,13 @@
-# SaansSafe
+# EkoSafe
 
 **A GenAI urban air quality assistant for families and communities: winter smog alerts, low-emission routines, indoor air hacks and sustainable alternatives tailored to your place and lifestyle, with the impact of every choice explained.**
 
-Every winter, cold, still air traps smoke and dust over North Indian cities. NAQI goes past 400, and the people most at risk (grandparents with COPD, children with asthma, pregnant mothers) are the least likely to read an AQI chart. SaansSafe turns live air and weather data into three plain answers for a family:
+Every winter, cold, still air traps smoke and dust over North Indian cities. NAQI goes past 400, and the people most at risk (grandparents with COPD, children with asthma, pregnant mothers) are the least likely to read an AQI chart. EkoSafe turns live air and weather data into three plain answers for a family:
 
 1. **How bad is it, and is smog being trapped right now?** (CPCB NAQI + winter inversion detector)
 2. **When is it safest to step out today?** (best 2-hour outdoor window)
 3. **What should each of us do, and who do we call if it goes wrong?** (Family Health Shield + SOS)
-4. **How do we change our routine, and what difference does it make?** (Ask SaansSafe AI chat, lifestyle routine with weekly CO₂ and PM2.5 savings, neighbourhood clean-air circles)
+4. **How do we change our routine, and what difference does it make?** (Ask EkoSafe AI chat, lifestyle routine with weekly CO₂ and PM2.5 savings, neighbourhood clean-air circles)
 
 > **Design principle: code calculates, Gemini explains.** Every number comes from deterministic, tested Python. Gemini (a Flash-Lite model, with automatic fallbacks) answers questions and turns those verified numbers into calm, personal language, and the app checks its output before showing it.
 
@@ -17,7 +17,7 @@ Every winter, cold, still air traps smoke and dust over North Indian cities. NAQ
 
 | | Feature | What it does |
 |---|---|---|
-| 🤖 | **Ask SaansSafe AI** | A Gemini chat (the round middle button on phones, *Ask AI* on PC). Answers questions about routines, indoor air, cleaner travel and greener choices using today's air for the chosen place, the family's daily plan, their risk levels (as `Member_N` codes), their lifestyle and the cited emission factors, and gives up to 4 actions each with its **impact**, plus follow-up questions. Every number in an answer is checked against the verified data; a wrong answer gets one repair attempt, then a topic-aware rule-based answer is used. Earlier turns and the question sit in `<user_input>` as untrusted data. Health questions always point to 108/112 for red flags. 5 languages. |
+| 🤖 | **Ask EkoSafe AI** | A Gemini chat (the round middle button on phones, *Ask AI* on PC). Answers questions about routines, indoor air, cleaner travel and greener choices using today's air for the chosen place, the family's daily plan, their risk levels (as `Member_N` codes), their lifestyle and the cited emission factors, and gives up to 4 actions each with its **impact**, plus follow-up questions. Every number in an answer is checked against the verified data; a wrong answer gets one repair attempt, then a topic-aware rule-based answer is used. Earlier turns and the question sit in `<user_input>` as untrusted data. Health questions always point to 108/112 for red flags. 5 languages. |
 | 🌱 | **Low-emission routine for your lifestyle** | *About your day* (kept in the browser): commute mode, distance, days and time, outdoor exercise, cooking fuel, purifier, incense, diesel generator hours, waste burning. `engines/lifestyle.py` turns it into today's routine (move exercise into the clean window or indoors), indoor hacks, and sustainable switches (cleaner commute mode or time, LPG/induction, inverter or solar instead of diesel, composting), each with **weekly CO₂ (kg) and inhaled PM2.5 (µg) saved** computed from the commute engine and cited factors. Gemini explains each item's direct impact. |
 | 🏘️ | **Clean-air communities** | Signed-in users start a circle for a society, street or school and share an 8-character invite code. Every member gets the same **shared alert and daily plan** for the circle's place, a Gemini-written **group bulletin**, and **collective pledges** (no burning, shared trips, engine off, wet sweeping, checking on a neighbour, reporting burning) with today/week tallies and CO₂ saved by shared trips. Members see counts only, never each other's names or e-mails. |
 | F1 | **Live smog dashboard** | **Any place on Earth**: type-ahead search for cities, towns, villages, neighbourhoods and landmarks (Open-Meteo/GeoNames plus Photon/OpenStreetMap, merged and de-duplicated, add a state or country after a comma to narrow), 15 Indian quick picks, recent places, or geolocation. CPCB NAQI with colour + icon + text, PM2.5, PM10, temperature, wind and a **winter smog trap indicator** (temp < 15 °C, wind < 8 km/h, PM2.5 > 90 µg/m³). |
@@ -87,7 +87,7 @@ backend/
 
 Files: `backend/app/prompts/system_base.py`, `backend/app/prompts/health_shield.py`.
 
-- **Role and boundary conditioning:** SaansSafe persona with strict non-diagnostic limits.
+- **Role and boundary conditioning:** EkoSafe persona with strict non-diagnostic limits.
 - **Deterministic grounding:** "Use ONLY the numbers inside `<verified_data>`." Risk tiers are fixed inputs the model must explain, never change.
 - **XML delimiters for injection defence:** care notes sit in `<user_care_notes>` and are declared untrusted. The sanitizer also removes `< > { } \`` so a note cannot close the tag.
 - **Chain of thought through the schema:** `impact_reasoning` makes the model link cause (PM2.5, cold still air) to effect (this member's lungs) before writing advice.
@@ -167,7 +167,7 @@ Accounts live in hosted Postgres when `DATABASE_URL` is set (see [Accounts datab
 
 ## Accounts database
 
-SaansSafe stores accounts, sessions and family members in **Postgres when `DATABASE_URL` is set** (we use a free Supabase project) and falls back to a local SQLite file when it isn't, so local development and tests need nothing extra. The backend creates its three tables (`users`, `sessions`, `households`) on start if they're missing, and turns on row level security with no policies so Supabase's public Data API can't read them; only the backend, connecting as the table owner, can.
+EkoSafe stores accounts, sessions and family members in **Postgres when `DATABASE_URL` is set** (we use a free Supabase project) and falls back to a local SQLite file when it isn't, so local development and tests need nothing extra. The backend creates its three tables (`users`, `sessions`, `households`) on start if they're missing, and turns on row level security with no policies so Supabase's public Data API can't read them; only the backend, connecting as the table owner, can.
 
 1. In Supabase, open the project → **Connect** → **Session pooler** and copy the URI (it works over IPv4, which Render needs).
 2. Replace `[YOUR-PASSWORD]` with the database password (Project Settings → Database → *Reset database password* if you don't have it).
@@ -187,7 +187,7 @@ Free Render instances sleep after 15 minutes idle and take about a minute to wak
 
 ## Phone app
 
-* **Install from the browser:** open SaansSafe on the phone and tap **Install** on the Today page (Chrome/Edge on Android) or Safari → Share → *Add to Home Screen* on iPhone. Installing needs the server on **https** (or `localhost`).
+* **Install from the browser:** open EkoSafe on the phone and tap **Install** on the Today page (Chrome/Edge on Android) or Safari → Share → *Add to Home Screen* on iPhone. Installing needs the server on **https** (or `localhost`).
 * **Android APK:** `mobile/` holds a Capacitor shell that opens your server full screen, with an offline page that can still call 108/112. GitHub → Actions → *Android app* → *Run workflow* with your server address produces a downloadable `app-debug.apk`. Details in [mobile/README.md](mobile/README.md).
 
 ## Run locally
@@ -229,4 +229,4 @@ The multi-stage `Dockerfile` builds the frontend, installs the API and serves bo
 **Architecture:** "Deterministic code calculates, Gemini explains." Python engines compute CPCB NAQI, the winter inversion flag, the best outdoor window and each member's risk tier. Gemini receives verified JSON inside XML delimiters, returns schema-locked JSON, and its output is checked so every number matches the verified data before it is shown.
 **Where:** (1) Family Health Shield: personalised smog alerts, stay-safe checklists, care-plan reminders and the 30-second emergency doctor handoff script; (2) Today's plan headline and steps; (3) indoor air planner explanations; (4) commute trade-off explanations; (5) RWA / ward-office civic notes; all in English, Hindi, Tamil, Bengali or Marathi.
 
-*SaansSafe gives general air-quality guidance, not medical advice.*
+*EkoSafe gives general air-quality guidance, not medical advice.*

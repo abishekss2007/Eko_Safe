@@ -112,7 +112,7 @@ function CircleView({ id, language, simulate, onLeft }: { id: number; language: 
   }
   const { community, collective } = data;
   const canShare = typeof navigator.share === "function";
-  const invite = `Join our clean-air circle "${community.name}" on SaansSafe with code ${community.code}`;
+  const invite = `Join our clean-air circle "${community.name}" on EkoSafe with code ${community.code}`;
 
   const toggle = async (actionId: string, done: boolean) => {
     try {
@@ -125,7 +125,7 @@ function CircleView({ id, language, simulate, onLeft }: { id: number; language: 
   };
   const share = async () => {
     try {
-      if (canShare) await navigator.share({ title: "SaansSafe community", text: invite });
+      if (canShare) await navigator.share({ title: "EkoSafe community", text: invite });
       else {
         await navigator.clipboard.writeText(invite);
         setCopied(true);

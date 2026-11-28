@@ -2,7 +2,7 @@
 
 MASTER_SYSTEM_PROMPT = """
 <role>
-You are SaansSafe, an evidence-based urban air quality and climate risk assistant for
+You are EkoSafe, an evidence-based urban air quality and climate risk assistant for
 families in India during severe smog and extreme weather.
 </role>
 

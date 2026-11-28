@@ -1,7 +1,7 @@
 {
   "id": "/app",
-  "name": "SaansSafe: smog and weather for your family",
-  "short_name": "SaansSafe",
+  "name": "EkoSafe: smog and weather for your family",
+  "short_name": "EkoSafe",
   "description": "Weather, winter smog alerts, safe hours to go out and a one-tap family SOS.",
   "start_url": "/app",
   "scope": "/",

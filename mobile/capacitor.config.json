@@ -1,6 +1,6 @@
 {
   "appId": "app.saanssafe.mobile",
-  "appName": "SaansSafe",
+  "appName": "EkoSafe",
   "webDir": "www",
   "server": {
     "url": "http://10.0.2.2:8080/app",

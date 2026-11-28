@@ -10,5 +10,5 @@ export function NightSky() {
   );
 }
 
-/** The SaansSafe app mark, as on the home screen. */
+/** The EkoSafe app mark, as on the home screen. */
 export const LOGO_MARK = "grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-iris-light to-iris text-snow shadow-md shadow-black/30";

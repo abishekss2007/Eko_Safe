@@ -1,7 +1,7 @@
 [project]
 name = "saanssafe-backend"
 version = "1.0.0"
-description = "SaansSafe API: deterministic smog engines with Gemini explanations"
+description = "EkoSafe API: deterministic smog engines with Gemini explanations"
 requires-python = ">=3.12"
 
 [tool.ruff]

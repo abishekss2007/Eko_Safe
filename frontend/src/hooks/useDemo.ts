@@ -39,7 +39,7 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     target: "top",
-    caption: "Every number comes from code with cited sources, and is checked before display. That's SaansSafe.",
+    caption: "Every number comes from code with cited sources, and is checked before display. That's EkoSafe.",
     seconds: 8,
   },
 ];

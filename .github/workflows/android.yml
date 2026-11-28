@@ -1,13 +1,13 @@
 name: Android app
 
-# Builds an installable debug APK of the SaansSafe app (a Capacitor shell that opens your server).
+# Builds an installable debug APK of the EkoSafe app (a Capacitor shell that opens your server).
 # Run it from the Actions tab with your server address; pull requests build it against the
 # Android emulator's address just to check that the build works.
 on:
   workflow_dispatch:
     inputs:
       server_url:
-        description: "SaansSafe server the app opens, e.g. https://saanssafe.example.com or http://192.168.1.20:8080"
+        description: "EkoSafe server the app opens, e.g. https://ekosafe.example.com or http://192.168.1.20:8080"
         required: true
         default: "http://192.168.1.20:8080"
   pull_request:
@@ -48,12 +48,12 @@ jobs:
         run: node scripts/set-server.mjs
       - name: Create the Android project
         run: npx cap add android && npx cap sync android
-      - name: Apply the SaansSafe icon and splash
+      - name: Apply the EkoSafe icon and splash
         run: pip install pillow && python scripts/brand_android.py
       - name: Build the APK
         run: cd android && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
-          name: saanssafe-debug-apk
+          name: ekosafe-debug-apk
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

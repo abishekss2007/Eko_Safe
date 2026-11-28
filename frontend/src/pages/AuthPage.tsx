@@ -44,7 +44,7 @@ export function AuthPage({ mode }: Props) {
   }, [signingUp]);
 
   useEffect(() => {
-    document.title = signingUp ? "Sign up · SaansSafe" : "Log in · SaansSafe";
+    document.title = signingUp ? "Sign up · EkoSafe" : "Log in · EkoSafe";
   }, [signingUp]);
 
   const submit = async (event: FormEvent) => {
@@ -87,7 +87,7 @@ export function AuthPage({ mode }: Props) {
           <span aria-hidden="true" className={LOGO_MARK}>
             <Wind size={20} />
           </span>
-          SaansSafe
+          EkoSafe
         </Link>
         <ThemeToggle className="btn text-snow hover:bg-snow/10" />
       </header>
@@ -196,7 +196,7 @@ export function AuthPage({ mode }: Props) {
           )}
 
           <p className="mt-6 text-center">
-            {signingUp ? "Already have an account? " : "New to SaansSafe? "}
+            {signingUp ? "Already have an account? " : "New to EkoSafe? "}
             <Link href={`${signingUp ? "/login" : "/signup"}${window.location.search}`} className="font-semibold text-brand-800 underline underline-offset-4">
               {signingUp ? "Log in" : "Create an account"}
             </Link>

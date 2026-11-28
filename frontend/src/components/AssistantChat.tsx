@@ -117,7 +117,7 @@ export function AssistantChat({ context, placeName, lifestyle, members, show }: 
 
       <form onSubmit={submit} className="flex items-end gap-2">
         <label htmlFor="assistant-input" className="sr-only">
-          Ask the SaansSafe assistant
+          Ask the EkoSafe assistant
         </label>
         <textarea
           id="assistant-input"
