@@ -90,7 +90,7 @@ async def test_demo_account_is_seeded_with_a_family() -> None:
     settings = make_settings(demo_account=True)
     async with api_client(settings=settings) as client:
         creds = (await client.get("/api/auth/demo")).json()
-        assert creds == {"email": "demo@saanssafe.app", "password": "SaansSafe-Demo-2026"}
+        assert creds == {"email": "demo@ekosafe.app", "password": "EkoSafe-Demo-2026"}
         assert (await client.post("/api/auth/login", json=creds)).status_code == 200
         family = (await client.get("/api/family")).json()
         assert [m["name"] for m in family["members"]] == ["Dadi", "Aarav", "Meera", "Raj"]
@@ -107,6 +107,6 @@ async def test_demo_account_can_be_turned_off() -> None:
     async with api_client() as client:
         assert (await client.get("/api/auth/demo")).status_code == 404
         login = await client.post(
-            "/api/auth/login", json={"email": "demo@saanssafe.app", "password": "SaansSafe-Demo-2026"}
+            "/api/auth/login", json={"email": "demo@ekosafe.app", "password": "EkoSafe-Demo-2026"}
         )
     assert login.status_code == 401

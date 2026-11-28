@@ -17,7 +17,7 @@ from pydantic import BaseModel
 
 from app.config import Settings
 
-logger = logging.getLogger("saanssafe.gemini")
+logger = logging.getLogger("ekosafe.gemini")
 
 # HTTP codes worth trying the next model for: retired/unknown model, busy, rate limited, server error.
 _NEXT_MODEL_CODES = frozenset({404, 429, 500, 503, 504})

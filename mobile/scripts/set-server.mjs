@@ -3,7 +3,7 @@
 // blocks location and notifications for the page, so prefer an https address.
 import { readFileSync, writeFileSync } from "node:fs";
 
-const raw = process.argv[2] ?? process.env.SAANSSAFE_SERVER_URL;
+const raw = process.argv[2] ?? process.env.EKOSAFE_SERVER_URL;
 if (!raw) {
   console.error("Usage: npm run server -- <server url>, e.g. http://192.168.1.20:8080");
   process.exit(1);

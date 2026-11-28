@@ -57,9 +57,7 @@ async def test_accounts_and_demo_family_persist_in_postgres() -> None:
         login = await client.post(
             "/api/auth/login", json={"email": TEST_ACCOUNT["email"], "password": TEST_ACCOUNT["password"]}
         )
-        demo = await client.post(
-            "/api/auth/login", json={"email": "demo@saanssafe.app", "password": "SaansSafe-Demo-2026"}
-        )
+        demo = await client.post("/api/auth/login", json={"email": "demo@ekosafe.app", "password": "EkoSafe-Demo-2026"})
         family = await client.get("/api/family")
     assert login.status_code == 200 and demo.status_code == 200
     assert len(family.json()["members"]) == 4

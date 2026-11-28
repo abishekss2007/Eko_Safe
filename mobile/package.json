@@ -1,5 +1,5 @@
 {
-  "name": "saanssafe-mobile",
+  "name": "ekosafe-mobile",
   "private": true,
   "version": "1.0.0",
   "description": "Android app shell for EkoSafe (Capacitor). It opens your EkoSafe server full screen.",

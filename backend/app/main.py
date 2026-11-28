@@ -33,7 +33,7 @@ from app.services.relay import RelayHub
 from app.services.relay import current as relay_context
 from app.services.shield_service import ShieldService
 
-logger = logging.getLogger("saanssafe")
+logger = logging.getLogger("ekosafe")
 
 
 class SpaStaticFiles(StaticFiles):

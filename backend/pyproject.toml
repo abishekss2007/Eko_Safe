@@ -1,5 +1,5 @@
 [project]
-name = "saanssafe-backend"
+name = "ekosafe-backend"
 version = "1.0.0"
 description = "EkoSafe API: deterministic smog engines with Gemini explanations"
 requires-python = ">=3.12"

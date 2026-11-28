@@ -10,7 +10,7 @@ from app.schemas.family import FamilyMember, Household
 from app.services.auth_service import AuthService
 from app.services.database import Connection
 
-logger = logging.getLogger("saanssafe.family")
+logger = logging.getLogger("ekosafe.family")
 
 DEMO_NAME = "Demo Family"
 DEMO_HOUSEHOLD = Household(

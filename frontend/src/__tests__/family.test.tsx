@@ -10,7 +10,7 @@ import { stubFetch } from "./fixtures";
 vi.mock("../lib/speech", () => ({ canSpeak: () => false, speak: vi.fn(), stopSpeaking: vi.fn() }));
 
 const ACCOUNT = { id: 7, name: "Asha", email: "asha@example.com" };
-const DEMO = { email: "demo@saanssafe.app", password: "SaansSafe-Demo-2026" };
+const DEMO = { email: "demo@ekosafe.app", password: "EkoSafe-Demo-2026" };
 
 function renderApp() {
   return render(

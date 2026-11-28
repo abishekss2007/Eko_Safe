@@ -308,7 +308,7 @@ const ROUTES: [string, unknown][] = [
   ["/api/civic", CIVIC],
   ["/api/geocode", []],
   ["/api/family", { members: [], doctor_phone: "", hospital_phone: "" }],
-  ["/api/auth/demo", { email: "demo@saanssafe.app", password: "SaansSafe-Demo-2026" }],
+  ["/api/auth/demo", { email: "demo@ekosafe.app", password: "EkoSafe-Demo-2026" }],
   ["/api/history/day", DAY],
   ["/api/history", HISTORY],
   ["/api/air", AIR],

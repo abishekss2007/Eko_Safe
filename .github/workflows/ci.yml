@@ -69,10 +69,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build image
-        run: docker build -t saanssafe:ci .
+        run: docker build -t ekosafe:ci .
       - name: Smoke test
         run: |
-          docker run -d --name app -p 8080:8080 saanssafe:ci
+          docker run -d --name app -p 8080:8080 ekosafe:ci
           for i in $(seq 1 20); do curl -fs localhost:8080/api/health && break; sleep 1; done
           curl -fs "localhost:8080/api/air?lat=28.61&lon=77.21&simulate=true" | grep -q '"value":418'
           curl -fsI localhost:8080/ | grep -qi content-security-policy
