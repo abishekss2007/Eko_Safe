@@ -22,4 +22,4 @@ services:
       # The Vercel frontend proxies /api here (frontend/vercel.json), so sign-in requests carry
       # its Origin.
       - key: ALLOWED_ORIGINS
-        value: https://saanssafe.vercel.app
+        value: https://ekosafe.vercel.app,https://saanssafe.vercel.app
