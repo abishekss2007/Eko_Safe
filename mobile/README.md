@@ -10,8 +10,8 @@ screen*). On iPhone use Safari → Share → *Add to Home Screen*. Both need the
 ## Get an APK without installing Android Studio
 
 1. On GitHub open **Actions → Android app → Run workflow**.
-2. Enter the address of your EkoSafe server (for example `https://ekosafe.example.com`, or your laptop on the
-   same Wi-Fi such as `http://192.168.1.20:8080`).
+2. Keep the default address, `https://ekosafe.vercel.app` (the live site), or enter another EkoSafe server such
+   as your laptop on the same Wi-Fi (`http://192.168.1.20:8080`).
 3. When the run finishes, download **ekosafe-debug-apk** from the run page, copy `app-debug.apk` to the phone
    and open it (allow "Install unknown apps" once).
 
@@ -22,7 +22,7 @@ Needs Node 22, JDK 21 and the Android SDK (Android Studio installs both).
 ```bash
 cd mobile
 npm ci
-npm run server -- http://192.168.1.20:8080   # your server
+npm run server -- https://ekosafe.vercel.app # or your own server
 npm run android                              # creates android/ (not committed)
 pip install pillow && python scripts/brand_android.py
 npm run apk                                  # android/app/build/outputs/apk/debug/app-debug.apk

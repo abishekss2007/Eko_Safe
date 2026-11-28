@@ -9,6 +9,7 @@ from app.config import get_settings
 from app.schemas.auth import DemoAccount, LoginRequest, SignupRequest, User
 from app.security import limiter
 from app.services.auth_service import AuthService, EmailTakenError
+from app.services.guards import LoginGuard
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 COOKIE = "saanssafe_session"
@@ -71,6 +72,8 @@ def _set_cookie(request: Request, response: Response, token: str, max_age: int) 
 @limiter.limit(_auth_limit)
 async def signup(request: Request, response: Response, body: SignupRequest, auth: Auth) -> User:
     """Create an account and sign in."""
+    if not request.app.state.signup_budget.take():
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "Too many new accounts right now. Try again later.")
     try:
         user = await auth.signup(body.name, body.email, body.password)
     except EmailTakenError as exc:
@@ -82,10 +85,20 @@ async def signup(request: Request, response: Response, body: SignupRequest, auth
 @router.post("/login", response_model=User, dependencies=[SameOrigin])
 @limiter.limit(_auth_limit)
 async def login(request: Request, response: Response, body: LoginRequest, auth: Auth) -> User:
-    """Sign in. The same message is returned for an unknown e-mail and a wrong password."""
+    """Sign in. The same message is returned for an unknown e-mail and a wrong password.
+
+    Repeated wrong passwords lock that e-mail for a while, however many IP addresses they come from.
+    """
+    guard: LoginGuard = request.app.state.login_guard
+    if guard.locked(body.email):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, "Too many wrong passwords for this e-mail. Try again in 15 minutes."
+        )
     user = await auth.authenticate(body.email, body.password)
     if user is None:
+        guard.failed(body.email)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "E-mail or password is incorrect.")
+    guard.succeeded(body.email)
     _set_cookie(request, response, await auth.create_session(user), auth.session_seconds)
     return user
 

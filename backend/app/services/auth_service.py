@@ -24,9 +24,21 @@ def _token_hash(token: str) -> str:
 
 
 class AuthService:
-    def __init__(self, db: Database, session_days: int) -> None:
+    def __init__(self, db: Database, session_days: int, *, hash_concurrency: int = 2) -> None:
         self._db = db
         self._ttl = session_days * 24 * 60 * 60
+        # scrypt needs 16 MB and a burst of CPU per hash. Without a cap, a rush of logins runs one
+        # hash per worker thread at once and can exhaust a small instance's memory; with it, extra
+        # logins simply wait their turn.
+        self._hash_slots = asyncio.Semaphore(hash_concurrency)
+
+    async def _hash(self, password: str) -> str:
+        async with self._hash_slots:
+            return await asyncio.to_thread(hash_password, password)
+
+    async def _verify(self, password: str, stored: str) -> bool:
+        async with self._hash_slots:
+            return await asyncio.to_thread(verify_password, password, stored)
 
     def close(self) -> None:
         self._db.close()
@@ -36,7 +48,7 @@ class AuthService:
         return await self._db.run(fn)
 
     async def signup(self, name: str, email: str, password: str) -> User:
-        hashed = await asyncio.to_thread(hash_password, password)
+        hashed = await self._hash(password)
 
         def insert(db: Connection) -> User:
             row = db.execute(
@@ -52,7 +64,7 @@ class AuthService:
 
     async def ensure_user(self, name: str, email: str, password: str) -> User:
         """Create the account, or reset its name and password if it exists (used for the demo)."""
-        hashed = await asyncio.to_thread(hash_password, password)
+        hashed = await self._hash(password)
 
         def upsert(db: Connection) -> User:
             row = db.execute(
@@ -72,7 +84,7 @@ class AuthService:
             ).fetchone()
         )
         stored = row[3] if row else DUMMY_HASH
-        ok = await asyncio.to_thread(verify_password, password, stored)
+        ok = await self._verify(password, stored)
         return User(id=row[0], name=row[1], email=row[2]) if row and ok else None
 
     async def create_session(self, user: User) -> str:
