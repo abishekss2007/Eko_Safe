@@ -14,9 +14,11 @@ Live air alerts, low-emission routines, indoor air hacks and greener choices, ta
 [![Live app](https://img.shields.io/badge/live-ekosafe.vercel.app-7c3aed)](https://ekosafe.vercel.app)
 [![CI](https://github.com/abishekss2007/Eko_Safe/actions/workflows/ci.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/ci.yml)
 [![Android app](https://github.com/abishekss2007/Eko_Safe/actions/workflows/android.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/android.yml)
-![Backend tests](https://img.shields.io/badge/backend%20tests-220%20passing-2ea44f)
+![Backend tests](https://img.shields.io/badge/backend%20tests-221%20passing-2ea44f)
 ![Coverage](https://img.shields.io/badge/coverage-96%25-2ea44f)
-![Frontend tests](https://img.shields.io/badge/frontend%20tests-80%20passing-2ea44f)
+![Frontend tests](https://img.shields.io/badge/frontend%20tests-93%20passing-2ea44f)
+[![CodeQL](https://github.com/abishekss2007/Eko_Safe/actions/workflows/codeql.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <img src="docs/screenshots/today-desktop.jpg" width="820" alt="EkoSafe Today page on a laptop: Delhi, 13 degrees and fog, NAQI 324 Very Poor, hourly forecast with PM2.5 per hour" />
 
@@ -328,11 +330,13 @@ sequenceDiagram
 | Data | Open-Meteo (air quality, forecast, ERA5 archive, geocoding), Photon / OpenStreetMap |
 | Database | Supabase Postgres (psycopg 3 + pool), SQLite fallback for local use and tests |
 | Hosting | Vercel (frontend + `/api` proxy), Render (Docker backend), Supabase (database) |
-| Quality | pytest + coverage, ruff, mypy (strict), Vitest + Testing Library + vitest-axe, ESLint with jsx-a11y (strict), GitHub Actions |
+| Quality | pytest + coverage, ruff (incl. pydocstyle and complexity), mypy (strict), Vitest + Testing Library + vitest-axe with coverage gates, ESLint with jsx-a11y (strict), Prettier, pre-commit, CodeQL, Dependabot, GitHub Actions |
 
 ## Quality, security and accessibility
 
-**Testing.** 220 backend tests at 96% coverage (engines, grounding, sanitizer, Gemini wrapper, relay, guards, every API with a mocked provider, account tests also run against real Postgres in CI) and 80 frontend tests including axe accessibility checks. CI runs ruff, mypy, pytest, ESLint, TypeScript, Vitest, a production build and a Docker smoke test on every push.
+**Code quality.** Lint, format and strict type checks are clean on both sides: ruff with 30 rule sets (including pydocstyle, bandit and a cyclomatic-complexity limit of 10), mypy `--strict`, typescript-eslint strict, Prettier and TypeScript `strict`. Every public Python module, class and function has a docstring and exported TypeScript has JSDoc. The same checks run in [pre-commit](.pre-commit-config.yaml) and `make check`; see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+**Testing.** 221 backend tests at 96% coverage (engines, grounding, sanitizer, Gemini wrapper, relay, guards, every API with a mocked provider, account tests also run against real Postgres in CI) and 93 frontend tests including axe accessibility checks, both with coverage gates. CI runs dependency audits, ruff, mypy, pytest, ESLint, Prettier, TypeScript, Vitest, a production build and a Docker smoke test on every push; CodeQL scans both languages.
 
 **Security.**
 - Secrets only from environment variables (`SecretStr`); `.env` is git-ignored.
@@ -341,6 +345,7 @@ sequenceDiagram
 - Abuse limits that hold even with a spoofed IP: per-e-mail login lockout (5 failures / 15 min), sign-up budget, global AI call budget, bounded concurrent password hashing; plus per-IP rate limits.
 - Same-origin checks on every write, a strict Content-Security-Policy (no inline scripts), HSTS, `X-Frame-Options: DENY`, 16 KB body cap, generic 502 on upstream errors, non-root container.
 - AI text is rendered only as React text nodes; `tel:` links accept digits and `+` only.
+- Supply chain: pinned frontend dependencies, `pip-audit` and `npm audit` in CI, Dependabot and CodeQL. See [SECURITY.md](SECURITY.md).
 
 **Efficiency.** Air and weather are fetched concurrently and cached for 20 minutes per ~1 km square; Gemini replies are cached for 15 minutes by prompt hash; the 30-year archive loads in the background and is cached for a day. The frontend is about 95 KB of gzipped JavaScript.
 
@@ -380,8 +385,9 @@ npm run dev                            # http://localhost:5173, /api proxied to 
 ### Tests and checks
 
 ```bash
-cd backend  && ruff check . && mypy app tests && pytest --cov
-cd frontend && npm run lint && npm run typecheck && npm test
+make check                 # everything below, in one go
+cd backend  && ruff check . && ruff format --check . && mypy app tests && pytest --cov
+cd frontend && npm run lint && npm run format:check && npm run typecheck && npm run test:coverage
 ```
 
 ### Configuration
@@ -428,16 +434,19 @@ Free Render instances sleep after 15 idle minutes, so the first request after a 
 ├── frontend/
 │   ├── src/
 │   │   ├── pages/               landing, sign-up and log-in
-│   │   ├── Dashboard.tsx        app shell with the seven views
-│   │   ├── components/          views and widgets
-│   │   ├── hooks/ lib/          state, API client, i18n, theme, relay
+│   │   ├── Dashboard.tsx        app shell: shared state and the seven tabs
+│   │   ├── views/               Today and Family tabs
+│   │   ├── components/          navigation, header and widgets
+│   │   ├── hooks/ lib/          state, navigation, API client, i18n, theme, relay
 │   │   └── __tests__/           Vitest + Testing Library + axe
 │   ├── public/                  manifest, icons, service worker
 │   └── vercel.json              Vercel build, headers and /api proxy
 ├── mobile/                      Capacitor Android shell and branding scripts
 ├── docs/screenshots/            images used in this README
-├── .github/workflows/           CI and Android build
+├── .github/                     CI, CodeQL, Android build, Dependabot
 ├── Dockerfile                   multi-stage build: frontend + API in one image
+├── Makefile                     install, lint, format, typecheck, test, check
+├── .pre-commit-config.yaml      the CI checks, run before each commit
 └── render.yaml                  Render blueprint
 ```
 
