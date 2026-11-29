@@ -18,5 +18,13 @@ export default defineConfig({
     restoreMocks: true,
     globals: true,
     unstubGlobals: true,
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/__tests__/**", "src/main.tsx", "src/**/*.d.ts"],
+      reporter: ["text-summary", "text"],
+      // CI fails if coverage drops below today's level.
+      thresholds: { statements: 85, branches: 78, functions: 80, lines: 87 },
+    },
   },
 });
