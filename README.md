@@ -330,7 +330,7 @@ sequenceDiagram
 | Data | Open-Meteo (air quality, forecast, ERA5 archive, geocoding), Photon / OpenStreetMap |
 | Database | Supabase Postgres (psycopg 3 + pool), SQLite fallback for local use and tests |
 | Hosting | Vercel (frontend + `/api` proxy), Render (Docker backend), Supabase (database) |
-| Quality | pytest + coverage, ruff (incl. pydocstyle and complexity), mypy (strict), Vitest + Testing Library + vitest-axe with coverage gates, ESLint with jsx-a11y (strict), Prettier, pre-commit, CodeQL, Dependabot, GitHub Actions |
+| Quality | pytest + coverage, ruff (incl. pydocstyle and complexity), mypy (strict), Vitest + Testing Library + vitest-axe with coverage gates, ESLint with jsx-a11y (strict), Prettier, pre-commit, CodeQL, GitHub Actions |
 
 ## Quality, security and accessibility
 
@@ -345,7 +345,7 @@ sequenceDiagram
 - Abuse limits that hold even with a spoofed IP: per-e-mail login lockout (5 failures / 15 min), sign-up budget, global AI call budget, bounded concurrent password hashing; plus per-IP rate limits.
 - Same-origin checks on every write, a strict Content-Security-Policy (no inline scripts), HSTS, `X-Frame-Options: DENY`, 16 KB body cap, generic 502 on upstream errors, non-root container.
 - AI text is rendered only as React text nodes; `tel:` links accept digits and `+` only.
-- Supply chain: pinned frontend dependencies, `pip-audit` and `npm audit` in CI, Dependabot and CodeQL. See [SECURITY.md](SECURITY.md).
+- Supply chain: pinned frontend dependencies, `pip-audit` and `npm audit` in CI, and CodeQL. See [SECURITY.md](SECURITY.md).
 
 **Efficiency.** Air and weather are fetched concurrently and cached for 20 minutes per ~1 km square; Gemini replies are cached for 15 minutes by prompt hash; the 30-year archive loads in the background and is cached for a day. The frontend is about 95 KB of gzipped JavaScript.
 
@@ -443,7 +443,7 @@ Free Render instances sleep after 15 idle minutes, so the first request after a 
 │   └── vercel.json              Vercel build, headers and /api proxy
 ├── mobile/                      Capacitor Android shell and branding scripts
 ├── docs/screenshots/            images used in this README
-├── .github/                     CI, CodeQL, Android build, Dependabot
+├── .github/                     CI, CodeQL and Android build workflows
 ├── Dockerfile                   multi-stage build: frontend + API in one image
 ├── Makefile                     install, lint, format, typecheck, test, check
 ├── .pre-commit-config.yaml      the CI checks, run before each commit

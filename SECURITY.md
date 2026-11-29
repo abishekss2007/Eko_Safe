@@ -23,4 +23,4 @@ Only the `main` branch, which is what https://ekosafe.vercel.app runs, receives 
 | Privacy | Family names, phone numbers and e-mails never reach the AI: members are sent as `Member_N` codes and free text is scrubbed. |
 | AI output | Rendered only as text nodes; any number not present in the verified data is rejected and replaced by rule-based text. |
 | Database | Row Level Security on every table; the API connects as a dedicated table-owner role. |
-| Supply chain | Pinned frontend dependencies, Dependabot updates, `pip-audit` and `npm audit` in CI, CodeQL scanning. |
+| Supply chain | Pinned frontend dependencies, `pip-audit` and `npm audit` on every CI run, CodeQL scanning. |
