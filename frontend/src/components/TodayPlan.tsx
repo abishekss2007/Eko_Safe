@@ -5,15 +5,36 @@ import type { PlanResponse } from "../types";
 import { ReadAloudButton } from "./ReadAloudButton";
 
 const STANCE = {
-  stay_in: { label: "Stay in", className: "bg-gradient-to-br from-[#991b1b] to-[#881337] text-snow shadow-lg shadow-black/20", Icon: Home },
-  limit: { label: "Limit time outside", className: "bg-gradient-to-br from-orange-100 to-amber-50 text-orange-950 ring-1 ring-orange-200", Icon: Clock },
-  normal: { label: "Normal day", className: "bg-gradient-to-br from-green-100 to-emerald-50 text-green-950 ring-1 ring-green-200", Icon: Sun },
+  stay_in: {
+    label: "Stay in",
+    className: "bg-gradient-to-br from-[#991b1b] to-[#881337] text-snow shadow-lg shadow-black/20",
+    Icon: Home,
+  },
+  limit: {
+    label: "Limit time outside",
+    className: "bg-gradient-to-br from-orange-100 to-amber-50 text-orange-950 ring-1 ring-orange-200",
+    Icon: Clock,
+  },
+  normal: {
+    label: "Normal day",
+    className: "bg-gradient-to-br from-green-100 to-emerald-50 text-green-950 ring-1 ring-green-200",
+    Icon: Sun,
+  },
 } as const;
 
 /** The hero card: one decision for the family today, decided by code, phrased by Gemini. */
-export function TodayPlan({ data, members, loading }: { data: PlanResponse | null; members: Member[]; loading: boolean }) {
+export function TodayPlan({
+  data,
+  members,
+  loading,
+}: {
+  data: PlanResponse | null;
+  members: Member[];
+  loading: boolean;
+}) {
   if (!data) {
-    return <div aria-busy={loading} className="space-y-3">
+    return (
+      <div aria-busy={loading} className="space-y-3">
         <p>{loading ? "Working out today's plan…" : "Choose a location to see today's plan."}</p>
         {loading && (
           <div aria-hidden="true" className="space-y-2">
@@ -22,7 +43,8 @@ export function TodayPlan({ data, members, loading }: { data: PlanResponse | nul
             <div className="h-4 w-5/6 animate-pulse rounded bg-slate-100" />
           </div>
         )}
-      </div>;
+      </div>
+    );
   }
   const { plan, narrative } = data;
   const stance = STANCE[plan.stance];
@@ -38,7 +60,10 @@ export function TodayPlan({ data, members, loading }: { data: PlanResponse | nul
       <ol className="mb-5 space-y-2 text-lg">
         {narrative.steps.map((step, i) => (
           <li key={step} className="flex gap-3">
-            <span aria-hidden="true" className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold ring-1 ring-current">
+            <span
+              aria-hidden="true"
+              className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-sm font-bold ring-1 ring-current"
+            >
               {i + 1}
             </span>
             <span>{show(step)}</span>

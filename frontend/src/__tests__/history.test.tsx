@@ -69,7 +69,11 @@ describe("History view", () => {
 
   it("loads history only when the History tab is opened", async () => {
     const fetchMock = stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     await screen.findByText(/NAQI 418, Severe/);
     // The home page's date strip asks for one week; the full 30-day history waits for the tab.
     expect(fetchMock.mock.calls.some(([url]) => String(url).includes("days=30"))).toBe(false);
@@ -84,7 +88,11 @@ describe("Home page date strip and calendar", () => {
 
   it("shows the last week and today, and opens a past day hour by hour", async () => {
     const fetchMock = stubFetch();
-    const { container } = render(<LanguageProvider><App /></LanguageProvider>);
+    const { container } = render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     const strip = await screen.findByRole("list", { name: "Recent days" });
     const today = within(strip).getByRole("button", { name: /Today/ });
     expect(today).toHaveAttribute("aria-pressed", "true");
@@ -106,13 +114,19 @@ describe("Home page date strip and calendar", () => {
 
   it("picks any day from the calendar, within the last 90 days", async () => {
     const fetchMock = stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     await screen.findByRole("button", { name: /24 Nov.*405/ });
     const calendar = screen.getByLabelText("Calendar");
     expect(calendar).toHaveAttribute("max", "2026-11-28");
     expect(calendar).toHaveAttribute("min", "2026-08-30");
     fireEvent.change(calendar, { target: { value: "2026-10-02" } });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("date=2026-10-02"), expect.anything()));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("date=2026-10-02"), expect.anything()),
+    );
     fireEvent.change(calendar, { target: { value: "2026-11-28" } });
     expect(screen.queryByRole("button", { name: /Back to today/ })).toBeNull();
   });
@@ -121,7 +135,9 @@ describe("Home page date strip and calendar", () => {
 describe("History all-time records", () => {
   it("asks again while the long-term records are still loading", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    const fetchMock = stubFetch({ "/api/history": { status: 200, body: { ...HISTORY, long_term: null, long_term_pending: true } } });
+    const fetchMock = stubFetch({
+      "/api/history": { status: 200, body: { ...HISTORY, long_term: null, long_term_pending: true } },
+    });
     render(<HistoryPanel place={DELHI} />);
     expect(await screen.findByText(/Loading all-time records since 1991/)).toBeInTheDocument();
     const calls = () => fetchMock.mock.calls.filter(([url]) => String(url).startsWith("/api/history")).length;

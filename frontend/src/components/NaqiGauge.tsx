@@ -49,17 +49,17 @@ export function NaqiGauge({ value, category, size = "lg" }: Props) {
       />
       <svg viewBox="0 0 240 128" className="relative w-full" aria-hidden="true">
         {SEGMENTS.map(({ top, fill, from }) => (
-            <path
-              key={top}
-              d={ARC}
-              pathLength={MAX}
-              fill="none"
-              stroke={fill}
-              strokeOpacity={0.28}
-              strokeWidth={18}
-              strokeDasharray={`${top - from - 3} ${MAX}`}
-              strokeDashoffset={-from}
-            />
+          <path
+            key={top}
+            d={ARC}
+            pathLength={MAX}
+            fill="none"
+            stroke={fill}
+            strokeOpacity={0.28}
+            strokeWidth={18}
+            strokeDasharray={`${top - from - 3} ${MAX}`}
+            strokeDashoffset={-from}
+          />
         ))}
         <path
           d={ARC}
@@ -70,12 +70,20 @@ export function NaqiGauge({ value, category, size = "lg" }: Props) {
           strokeLinecap="round"
           strokeDasharray="100 100"
           strokeDashoffset={100 - pct}
-          style={{ "--gauge-len": 100, animation: "gauge-sweep 1.1s cubic-bezier(.2,.8,.2,1) both", transition: "stroke-dashoffset .8s ease, stroke .8s ease" } as CSSProperties}
+          style={
+            {
+              "--gauge-len": 100,
+              animation: "gauge-sweep 1.1s cubic-bezier(.2,.8,.2,1) both",
+              transition: "stroke-dashoffset .8s ease, stroke .8s ease",
+            } as CSSProperties
+          }
         />
       </svg>
       <div className="absolute inset-x-0 bottom-0 flex flex-col items-center">
         <Icon aria-hidden="true" size={size === "lg" ? 22 : 18} className="mb-0.5 opacity-80" />
-        <p className={`font-black leading-none tabular-nums ${size === "lg" ? "text-5xl sm:text-6xl" : "text-4xl"}`}>{value}</p>
+        <p className={`font-black leading-none tabular-nums ${size === "lg" ? "text-5xl sm:text-6xl" : "text-4xl"}`}>
+          {value}
+        </p>
         <p className="mt-1 text-sm font-bold uppercase tracking-[0.14em]">{category}</p>
       </div>
     </div>

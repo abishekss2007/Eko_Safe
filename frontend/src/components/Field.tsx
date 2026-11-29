@@ -1,7 +1,17 @@
 import type { ReactNode } from "react";
 
 /** Label + control + optional hint, wired with ids for screen readers. */
-export function Field({ id, label, hint, children }: { id: string; label: string; hint?: string; children: ReactNode }) {
+export function Field({
+  id,
+  label,
+  hint,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div>
       <label htmlFor={id} className="mb-1 block text-sm font-semibold">
@@ -17,6 +27,7 @@ export function Field({ id, label, hint, children }: { id: string; label: string
   );
 }
 
+/** Says whether text was written by Gemini or by the built-in rules. */
 export function SourceNote({ source }: { source: "gemini" | "rules" }) {
   return (
     <p className="text-sm text-slate-700">

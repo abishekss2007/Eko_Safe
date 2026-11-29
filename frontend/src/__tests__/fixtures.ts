@@ -1,4 +1,17 @@
-import type { AirReport, AssistantResponse, CivicResponse, CommunityDetail, DayDetail, DaySummary, HistoryReport, CommuteResponse, IndoorResponse, PlanResponse, RoutineResponse, ShieldResponse } from "../types";
+import type {
+  AirReport,
+  AssistantResponse,
+  CivicResponse,
+  CommunityDetail,
+  DayDetail,
+  DaySummary,
+  HistoryReport,
+  CommuteResponse,
+  IndoorResponse,
+  PlanResponse,
+  RoutineResponse,
+  ShieldResponse,
+} from "../types";
 
 export const AIR: AirReport = {
   location: { latitude: 28.61, longitude: 77.21, timezone: "Asia/Kolkata" },
@@ -99,7 +112,13 @@ export const INDOOR: IndoorResponse = {
     filter_overdue: false,
     pollution_sources: ["Dry sweeping stirring up dust"],
     fixes: [
-      { id: "close_peak", title: "Keep windows shut", cost_tier: "zero_rupee", impact: "high", reason: "Smog leaks in." },
+      {
+        id: "close_peak",
+        title: "Keep windows shut",
+        cost_tier: "zero_rupee",
+        impact: "high",
+        reason: "Smog leaks in.",
+      },
       { id: "wet_mop", title: "Switch to wet mopping", cost_tier: "zero_rupee", impact: "medium", reason: "Dust." },
     ],
   },
@@ -126,7 +145,10 @@ export const COMMUTE: CommuteResponse = {
   plan: {
     baseline: option("car_petrol_solo", "Petrol car (alone)", "09:00", 93.4, 1.56),
     recommended: option("metro", "Metro", "11:00", 37.5, 0.36),
-    options: [option("metro", "Metro", "09:00", 45, 0.36), option("car_petrol_solo", "Petrol car (alone)", "09:00", 93.4, 1.56)],
+    options: [
+      option("metro", "Metro", "09:00", 45, 0.36),
+      option("car_petrol_solo", "Petrol car (alone)", "09:00", 93.4, 1.56),
+    ],
     dose_saved_ug: 55.9,
     dose_saved_pct: 60,
     co2_saved_kg: 1.2,
@@ -138,13 +160,20 @@ export const COMMUTE: CommuteResponse = {
       modes: { metro: { label: "Metro", speed_kmh: 30, breathing_m3h: 0.72, micro_factor: 0.6, co2_kg_per_km: 0.03 } },
     },
   },
-  narrative: { summary: "Switching to metro at 11:00 cuts inhaled PM2.5 by 60%.", impact_reasoning: "Less smog reaches you.", explanations: [] },
+  narrative: {
+    summary: "Switching to metro at 11:00 cuts inhaled PM2.5 by 60%.",
+    impact_reasoning: "Less smog reaches you.",
+    explanations: [],
+  },
   narrative_source: "rules",
 };
 
 export const CIVIC: CivicResponse = {
   air: AIR,
-  draft: { subject: "Request for clean-air measures (NAQI 418)", body: "Dear RWA Committee,\n\nPlease stop open burning." },
+  draft: {
+    subject: "Request for clean-air measures (NAQI 418)",
+    body: "Dear RWA Committee,\n\nPlease stop open burning.",
+  },
   narrative_source: "rules",
 };
 
@@ -288,11 +317,28 @@ export const COMMUNITY: CommunityDetail = {
   alert: true,
   plan: PLAN.plan,
   actions: [
-    { id: "shared_trip", title: "Took the metro, bus or a carpool instead of driving alone", today: 2, week: 5, mine_today: false, co2_kg_per_pledge: 2 },
-    { id: "no_burning", title: "No burning of leaves, garbage or wood today", today: 1, week: 4, mine_today: true, co2_kg_per_pledge: null },
+    {
+      id: "shared_trip",
+      title: "Took the metro, bus or a carpool instead of driving alone",
+      today: 2,
+      week: 5,
+      mine_today: false,
+      co2_kg_per_pledge: 2,
+    },
+    {
+      id: "no_burning",
+      title: "No burning of leaves, garbage or wood today",
+      today: 1,
+      week: 4,
+      mine_today: true,
+      co2_kg_per_pledge: null,
+    },
   ],
   collective: { members: 3, active_today: 2, pledges_week: 9, co2_saved_kg_week: 10 },
-  bulletin: { headline: "Severe smog today (NAQI 418): keep children indoors.", points: ["Go out only 14:00-16:00.", "No burning.", "9 pledges this week."] },
+  bulletin: {
+    headline: "Severe smog today (NAQI 418): keep children indoors.",
+    points: ["Go out only 14:00-16:00.", "No burning.", "9 pledges this week."],
+  },
   bulletin_source: "gemini",
   day: "2026-11-28",
 };

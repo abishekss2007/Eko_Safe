@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import type { Language } from "../types";
 
+/** Supported advice languages with their speech voices. */
 export const LANGUAGES: { code: Language; label: string; speech: string }[] = [
   { code: "en", label: "English", speech: "en-IN" },
   { code: "hi", label: "हिन्दी (Hindi)", speech: "hi-IN" },
@@ -32,6 +33,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   return <LanguageContext.Provider value={{ language, speechLang, setLanguage }}>{children}</LanguageContext.Provider>;
 }
 
+/** The chosen language and a setter. */
 export function useLanguage(): LanguageState {
   return useContext(LanguageContext);
 }

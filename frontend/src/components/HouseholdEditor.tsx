@@ -115,17 +115,19 @@ function MemberFields({
   );
 }
 
+/** Add, edit and remove family members and the doctor's and hospital's numbers. */
 export function HouseholdEditor({ household, onChange, readOnly = false }: Props) {
   const { members } = household;
-  const setMember = (i: number, m: Member) => onChange({ ...household, members: members.map((x, j) => (j === i ? m : x)) });
+  const setMember = (i: number, m: Member) =>
+    onChange({ ...household, members: members.map((x, j) => (j === i ? m : x)) });
 
   return (
     <fieldset disabled={readOnly} className="min-w-0 space-y-4">
       <legend className="sr-only">Your family</legend>
       <p className="flex items-start gap-2 rounded-lg bg-slate-100 p-3 text-sm">
         <Lock aria-hidden="true" size={18} className="mt-0.5 shrink-0" />
-        Your family is saved privately to your account. The smog check and the AI receive only age group,
-        conditions and the care note under a code such as Member_1, never names or phone numbers.
+        Your family is saved privately to your account. The smog check and the AI receive only age group, conditions and
+        the care note under a code such as Member_1, never names or phone numbers.
       </p>
       {members.map((m, i) => (
         <MemberFields

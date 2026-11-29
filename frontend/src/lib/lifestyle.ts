@@ -14,7 +14,16 @@ export const DEFAULT_LIFESTYLE: Lifestyle = {
   burns_waste: false,
 };
 
-const MODES: readonly Mode[] = ["car_petrol_solo", "two_wheeler", "auto_rickshaw", "bus", "metro", "carpool", "walk", "cycle"];
+const MODES: readonly Mode[] = [
+  "car_petrol_solo",
+  "two_wheeler",
+  "auto_rickshaw",
+  "bus",
+  "metro",
+  "carpool",
+  "walk",
+  "cycle",
+];
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 const clamp = (value: unknown, max: number, fallback: number) =>

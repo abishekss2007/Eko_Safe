@@ -7,7 +7,14 @@ import type { GeocodeResult, Place } from "../types";
 import { stubFetch } from "./fixtures";
 
 const RESULTS: GeocodeResult[] = [
-  { name: "Connaught Place", area: "New Delhi", admin1: "Delhi", country: "India", latitude: 28.6315, longitude: 77.2195 },
+  {
+    name: "Connaught Place",
+    area: "New Delhi",
+    admin1: "Delhi",
+    country: "India",
+    latitude: 28.6315,
+    longitude: 77.2195,
+  },
   { name: "Varanasi", area: null, admin1: "Uttar Pradesh", country: "India", latitude: 25.3176, longitude: 82.9739 },
 ];
 
@@ -29,9 +36,9 @@ function Harness({ onPlace }: { onPlace: (p: Place) => void }) {
 describe("place labels", () => {
   it("joins the parts without repeats and names a locality with its city", () => {
     expect(placeLabel(RESULTS[0] as GeocodeResult)).toBe("Connaught Place, New Delhi, Delhi, India");
-    expect(placeLabel({ name: "Delhi", area: null, admin1: "Delhi", country: "India", latitude: 0, longitude: 0 })).toBe(
-      "Delhi, India",
-    );
+    expect(
+      placeLabel({ name: "Delhi", area: null, admin1: "Delhi", country: "India", latitude: 0, longitude: 0 }),
+    ).toBe("Delhi, India");
     expect(toPlace(RESULTS[0] as GeocodeResult).name).toBe("Connaught Place, New Delhi");
     expect(toPlace(RESULTS[1] as GeocodeResult).name).toBe("Varanasi, Uttar Pradesh");
   });
@@ -55,7 +62,11 @@ describe("LocationBar", () => {
     expect(await axe(container)).toHaveNoViolations();
 
     await userEvent.keyboard("{ArrowDown}{Enter}");
-    expect(onPlace).toHaveBeenLastCalledWith({ name: "Varanasi, Uttar Pradesh", latitude: 25.3176, longitude: 82.9739 });
+    expect(onPlace).toHaveBeenLastCalledWith({
+      name: "Varanasi, Uttar Pradesh",
+      latitude: 25.3176,
+      longitude: 82.9739,
+    });
     expect(list).not.toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent("Showing Varanasi, Uttar Pradesh.");
 
@@ -94,7 +105,10 @@ describe("LocationBar", () => {
   });
 
   it("ignores corrupt recent places in storage", () => {
-    window.localStorage.setItem("saanssafe.recentPlaces", JSON.stringify([{ name: 1 }, "x", { name: "Agra", latitude: 27.18, longitude: 78.01 }]));
+    window.localStorage.setItem(
+      "saanssafe.recentPlaces",
+      JSON.stringify([{ name: 1 }, "x", { name: "Agra", latitude: 27.18, longitude: 78.01 }]),
+    );
     vi.stubGlobal("fetch", stubFetch());
     render(<Harness onPlace={vi.fn()} />);
     expect(screen.getByRole("group", { name: "Recent places" })).toHaveTextContent("Agra");

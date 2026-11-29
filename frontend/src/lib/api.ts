@@ -28,6 +28,7 @@ import { type ProviderRequest, RELAY_WANTED_HEADER, parseRequests, relay, relayH
 /** A provider may need a second round (place search first, then air for it). */
 const MAX_RELAY_ROUNDS = 2;
 
+/** An error from the EkoSafe API, carrying the HTTP status. */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -89,21 +90,25 @@ async function request<T>(path: string, init: RequestInit = {}, attempt = 0): Pr
   return (await response.json()) as T;
 }
 
+/** Air report (NAQI, forecast, best window, weather) for a place. */
 export function fetchAir(lat: number, lon: number, simulate: boolean, signal?: AbortSignal): Promise<AirReport> {
   const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4), simulate: String(simulate) });
   return request<AirReport>(`/api/air?${params}`, { signal });
 }
 
+/** Recent days and records for a place. */
 export function fetchHistory(lat: number, lon: number, days: number, signal?: AbortSignal): Promise<HistoryReport> {
   const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4), days: String(days) });
   return request<HistoryReport>(`/api/history?${params}`, { signal });
 }
 
+/** Hourly detail for one past day. */
 export function fetchDay(lat: number, lon: number, date: string, signal?: AbortSignal): Promise<DayDetail> {
   const params = new URLSearchParams({ lat: lat.toFixed(4), lon: lon.toFixed(4), date });
   return request<DayDetail>(`/api/history/day?${params}`, { signal });
 }
 
+/** Places matching a search, worldwide. */
 export function searchPlaces(query: string, signal?: AbortSignal): Promise<GeocodeResult[]> {
   return request<GeocodeResult[]>(`/api/geocode?${new URLSearchParams({ q: query })}`, { signal });
 }
@@ -112,26 +117,37 @@ function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> 
   return request<T>(path, { method: "POST", body: JSON.stringify(body), signal });
 }
 
-export const fetchShield = (body: ShieldRequest, signal?: AbortSignal) => post<ShieldResponse>("/api/shield", body, signal);
+/** Family Health Shield for the signed-in family. */
+export const fetchShield = (body: ShieldRequest, signal?: AbortSignal) =>
+  post<ShieldResponse>("/api/shield", body, signal);
 /** Guided demo for guests: the server picks the sample family. */
 export const fetchDemoShield = (body: DemoShieldRequest, signal?: AbortSignal) =>
   post<ShieldResponse>("/api/shield/demo", body, signal);
+/** Today's plan for the family. */
 export const fetchPlan = (body: PlanRequest, signal?: AbortSignal) => post<PlanResponse>("/api/plan", body, signal);
+/** Indoor air assessment for one room. */
 export const fetchIndoor = (body: IndoorRequest) => post<IndoorResponse>("/api/indoor", body);
+/** Commute comparison for one trip. */
 export const fetchCommute = (body: CommuteRequest) => post<CommuteResponse>("/api/commute", body);
+/** Draft a note to neighbours or the ward office. */
 export const fetchCivic = (body: CivicRequest) => post<CivicResponse>("/api/civic", body);
 
+/** Low-emission routine for the family's lifestyle. */
 export const fetchRoutine = (
   body: { latitude: number; longitude: number; simulate: boolean; language: Language; lifestyle: Lifestyle },
   signal?: AbortSignal,
 ) => post<RoutineResponse>("/api/routine", body, signal);
+/** Ask EkoSafe AI one question. */
 export const askAssistant = (body: AssistantRequest) => post<AssistantResponse>("/api/assistant", body);
 
 /** Neighbourhood circles. Guests get a 401: communities need an account. */
 export const fetchCommunities = (signal?: AbortSignal) => request<CommunitySummary[]>("/api/communities", { signal });
+/** Start a community circle. */
 export const createCommunity = (body: { name: string; place_name: string; latitude: number; longitude: number }) =>
   post<CommunitySummary>("/api/communities", body);
+/** Join a community by invite code. */
 export const joinCommunity = (code: string) => post<CommunitySummary>("/api/communities/join", { code });
+/** A community's shared alert, bulletin and pledges. */
 export function fetchCommunity(id: number, language: Language, simulate: boolean, signal?: AbortSignal) {
   const params = new URLSearchParams({ language, simulate: String(simulate) });
   return request<CommunityDetail>(`/api/communities/${id}?${params}`, { signal });
@@ -144,8 +160,10 @@ async function send(path: string, method: "PUT" | "DELETE", body?: unknown): Pro
   });
   if (!response.ok) throw new ApiError(await errorMessage(response), response.status);
 }
+/** Mark or clear today's pledge in a community. */
 export const pledge = (id: number, body: { action_id: string; day: string; done: boolean }) =>
   send(`/api/communities/${id}/pledges`, "PUT", body);
+/** Leave a community. */
 export const leaveCommunity = (id: number) => send(`/api/communities/${id}/membership`, "DELETE");
 
 export interface Account {
@@ -154,15 +172,22 @@ export interface Account {
   email: string;
 }
 
-export const signUp = (body: { name: string; email: string; password: string }) => post<Account>("/api/auth/signup", body);
+/** Create an account and start a session. */
+export const signUp = (body: { name: string; email: string; password: string }) =>
+  post<Account>("/api/auth/signup", body);
+/** Log in and start a session. */
 export const logIn = (body: { email: string; password: string }) => post<Account>("/api/auth/login", body);
+/** The signed-in account, or a 401 for guests. */
 export const fetchMe = () => request<Account>("/api/auth/me");
+/** Public credentials of the shared demo account. */
 export const fetchDemoAccount = () => request<{ email: string; password: string }>("/api/auth/demo");
 
 /** The signed-in account's family. Guests get a 401: adding family members needs an account. */
 export const fetchFamily = (signal?: AbortSignal) => request<HouseholdDto>("/api/family", { signal });
+/** Save the family to the signed-in account. */
 export const saveFamily = (body: HouseholdDto) =>
   request<HouseholdDto>("/api/family", { method: "PUT", body: JSON.stringify(body) });
+/** End the session. */
 export async function logOut(): Promise<void> {
   await fetch("/api/auth/logout", { method: "POST" });
 }

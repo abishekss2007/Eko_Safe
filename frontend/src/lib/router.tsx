@@ -8,6 +8,7 @@ function current(): Route {
   return (ROUTES as string[]).includes(path) ? (path as Route) : "/";
 }
 
+/** Go to a page without a reload. */
 export function navigate(to: string): void {
   window.history.pushState({}, "", to);
   window.dispatchEvent(new PopStateEvent("popstate"));

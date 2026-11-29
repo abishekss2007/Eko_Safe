@@ -12,7 +12,11 @@ describe("App", () => {
 
   it("loads the dashboard with no accessibility violations", async () => {
     stubFetch();
-    const { container } = render(<LanguageProvider><App /></LanguageProvider>);
+    const { container } = render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     expect(await screen.findByText(/NAQI 418, Severe/)).toBeInTheDocument();
     expect(screen.getByText(/Winter smog trap: Detected/)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Skip to main content/ })).toBeInTheDocument();
@@ -21,13 +25,18 @@ describe("App", () => {
 
   it("requests simulated data when the smog simulation is switched on", async () => {
     const fetchMock = stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     const toggle = screen.getByRole("switch", { name: /Simulate severe winter smog/ });
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "true");
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("simulate=true"), expect.anything()));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("simulate=true"), expect.anything()),
+    );
   });
-
 });
 
 vi.mock("../lib/speech", () => ({ canSpeak: () => false, speak: vi.fn(), stopSpeaking: vi.fn() }));
@@ -37,13 +46,19 @@ describe("App extras", () => {
 
   it("shows today's plan and switches the advice language", async () => {
     const fetchMock = stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     expect(await screen.findByText(/Severe smog today/)).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText(/Language for advice/), "hi");
     expect(document.documentElement.lang).toBe("hi");
     await waitFor(() =>
       expect(
-        fetchMock.mock.calls.some(([url, init]) => url === "/api/plan" && String((init as RequestInit).body).includes('"language":"hi"')),
+        fetchMock.mock.calls.some(
+          ([url, init]) => url === "/api/plan" && String((init as RequestInit).body).includes('"language":"hi"'),
+        ),
       ).toBe(true),
     );
   });
@@ -52,11 +67,17 @@ describe("App extras", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const fetchMock = stubFetch();
     Element.prototype.scrollIntoView = vi.fn();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     await userEvent.click(screen.getByRole("button", { name: /60-second demo/ }));
     expect(screen.getByText(/Smog spike: the simulation pushes NAQI to 418/)).toBeInTheDocument();
     expect(await screen.findByText(/Showing a demo family/)).toBeInTheDocument();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("simulate=true"), expect.anything()));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("simulate=true"), expect.anything()),
+    );
     await vi.advanceTimersByTimeAsync(30_000);
     expect(speak).toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(31_000);
@@ -75,7 +96,11 @@ describe("App navigation", () => {
 
   it("switches views from the section bar and remembers the view in the address", async () => {
     stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     const today = screen.getByRole("button", { name: "Today" });
     expect(today).toHaveAttribute("aria-current", "page");
     await userEvent.click(screen.getByRole("button", { name: "Commute" }));
@@ -87,7 +112,11 @@ describe("App navigation", () => {
 
   it("opens the SOS panel from the header in one tap", async () => {
     stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     await userEvent.click(screen.getByRole("link", { name: "SOS" }));
     expect(screen.getByRole("heading", { name: "Emergency SOS" })).toBeVisible();
     await waitFor(() => expect(document.getElementById("sos")).toHaveFocus());
@@ -96,23 +125,37 @@ describe("App navigation", () => {
   it("opens the view named in the link", () => {
     stubFetch();
     window.history.replaceState({}, "", "/app#family");
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     expect(screen.getByRole("button", { name: "Family" })).toHaveAttribute("aria-current", "page");
   });
 
   it("follows the address when its #view changes while the app is open", async () => {
     stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     expect(screen.getByRole("button", { name: "Today" })).toHaveAttribute("aria-current", "page");
     window.location.hash = "#history";
-    await waitFor(() => expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-current", "page"));
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "History" })).toHaveAttribute("aria-current", "page"),
+    );
     window.location.hash = "#sos";
     await waitFor(() => expect(screen.getByRole("button", { name: "Family" })).toHaveAttribute("aria-current", "page"));
   });
 
   it("toggles dark mode and remembers it", async () => {
     stubFetch();
-    render(<LanguageProvider><App /></LanguageProvider>);
+    render(
+      <LanguageProvider>
+        <App />
+      </LanguageProvider>,
+    );
     const toggle = screen.getByRole("button", { name: "Dark mode" });
     expect(toggle).toHaveAttribute("aria-pressed", "false");
     await userEvent.click(toggle);

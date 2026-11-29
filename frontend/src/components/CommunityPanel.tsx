@@ -1,18 +1,12 @@
 import { Check, Copy, LogIn, LogOut, Megaphone, Plus, Share2, UserPlus, UsersRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useAsync } from "../hooks/useAsync";
-import {
-  createCommunity,
-  fetchCommunities,
-  fetchCommunity,
-  joinCommunity,
-  leaveCommunity,
-  pledge,
-} from "../lib/api";
+import { createCommunity, fetchCommunities, fetchCommunity, joinCommunity, leaveCommunity, pledge } from "../lib/api";
 import { fmt, pretty } from "../lib/format";
 import { Link } from "../lib/router";
 import type { CommunityDetail, Language, Place } from "../types";
 import { Field, SourceNote } from "./Field";
+import { ErrorNote } from "./ErrorNote";
 
 interface Props {
   signedIn: boolean;
@@ -37,7 +31,8 @@ export function CommunityPanel({ signedIn, userId, place, language, simulate }: 
         </p>
         <p className="mb-4 text-slate-700">
           Start a clean-air circle for your society, street or school. Everyone gets the same smog alert and daily plan,
-          and you pledge actions together (no burning, shared trips, wet sweeping) and watch your collective impact grow.
+          and you pledge actions together (no burning, shared trips, wet sweeping) and watch your collective impact
+          grow.
         </p>
         <div className="flex flex-wrap gap-2">
           <Link href="/signup?next=impact" className="btn-primary">
@@ -60,16 +55,18 @@ export function CommunityPanel({ signedIn, userId, place, language, simulate }: 
 
   return (
     <div className="space-y-5">
-      {list.error && (
-        <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-900">
-          {list.error}
-        </p>
-      )}
+      {list.error && <ErrorNote>{list.error}</ErrorNote>}
       {!list.data && list.loading && <p>Loading your communities…</p>}
       {circles.length > 1 && (
         <div role="group" aria-label="Your communities" className="flex flex-wrap gap-2">
           {circles.map((c) => (
-            <button key={c.id} type="button" className="chip" aria-pressed={c.id === active?.id} onClick={() => setSelected(c.id)}>
+            <button
+              key={c.id}
+              type="button"
+              className="chip"
+              aria-pressed={c.id === active?.id}
+              onClick={() => setSelected(c.id)}
+            >
               {c.name}
             </button>
           ))}
@@ -87,28 +84,32 @@ export function CommunityPanel({ signedIn, userId, place, language, simulate }: 
           }}
         />
       )}
-      {list.data && (
-        <StartOrJoin place={place} open={circles.length === 0} onDone={(id) => reload(id)} />
-      )}
+      {list.data && <StartOrJoin place={place} open={circles.length === 0} onDone={(id) => reload(id)} />}
     </div>
   );
 }
 
-function CircleView({ id, language, simulate, onLeft }: { id: number; language: Language; simulate: boolean; onLeft: () => void }) {
+function CircleView({
+  id,
+  language,
+  simulate,
+  onLeft,
+}: {
+  id: number;
+  language: Language;
+  simulate: boolean;
+  onLeft: () => void;
+}) {
   const [version, setVersion] = useState(0);
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
-  const detail = useAsync(`${id}|${language}|${simulate}|${version}`, (signal) => fetchCommunity(id, language, simulate, signal));
+  const detail = useAsync(`${id}|${language}|${simulate}|${version}`, (signal) =>
+    fetchCommunity(id, language, simulate, signal),
+  );
   const data: CommunityDetail | null = detail.data;
 
   if (!data) {
-    return detail.error ? (
-      <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-900">
-        {detail.error}
-      </p>
-    ) : (
-      <p aria-busy="true">Loading your community…</p>
-    );
+    return detail.error ? <ErrorNote>{detail.error}</ErrorNote> : <p aria-busy="true">Loading your community…</p>;
   }
   const { community, collective } = data;
   const canShare = typeof navigator.share === "function";
@@ -160,7 +161,13 @@ function CircleView({ id, language, simulate, onLeft }: { id: number; language: 
             {community.code}
           </p>
           <button type="button" className="btn-secondary" onClick={() => void share()}>
-            {copied ? <Check aria-hidden="true" size={18} /> : canShare ? <Share2 aria-hidden="true" size={18} /> : <Copy aria-hidden="true" size={18} />}
+            {copied ? (
+              <Check aria-hidden="true" size={18} />
+            ) : canShare ? (
+              <Share2 aria-hidden="true" size={18} />
+            ) : (
+              <Copy aria-hidden="true" size={18} />
+            )}
             {copied ? "Copied" : "Invite"}
           </button>
         </div>
@@ -200,7 +207,10 @@ function CircleView({ id, language, simulate, onLeft }: { id: number; language: 
         <h4 className="mb-2 font-bold text-slate-950">Today's pledges</h4>
         <ul className="space-y-2">
           {data.actions.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-900/10 bg-white/50 p-3">
+            <li
+              key={a.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-900/10 bg-white/50 p-3"
+            >
               <div>
                 <p className="font-semibold text-slate-950">{a.title}</p>
                 <p className="text-sm text-slate-700">
@@ -260,19 +270,31 @@ function StartOrJoin({ place, open, onDone }: { place: Place; open: boolean; onD
 
   return (
     <details open={open} className="rounded-2xl border border-slate-900/10 bg-white/40 p-4">
-      <summary className="min-h-[44px] cursor-pointer content-center font-semibold text-slate-950">Start or join a community</summary>
+      <summary className="min-h-[44px] cursor-pointer content-center font-semibold text-slate-950">
+        Start or join a community
+      </summary>
       <div className="mt-4 grid gap-6 md:grid-cols-2">
         <form
           onSubmit={(e) =>
             void run(
               e,
-              () => createCommunity({ name: name.trim(), place_name: place.name, latitude: place.latitude, longitude: place.longitude }),
+              () =>
+                createCommunity({
+                  name: name.trim(),
+                  place_name: place.name,
+                  latitude: place.latitude,
+                  longitude: place.longitude,
+                }),
               "Community created. Share the invite code with your neighbours.",
             )
           }
           className="space-y-3"
         >
-          <Field id="circle-name" label="Start one for your society, street or school" hint={`Uses your current place: ${place.name}`}>
+          <Field
+            id="circle-name"
+            label="Start one for your society, street or school"
+            hint={`Uses your current place: ${place.name}`}
+          >
             <input
               id="circle-name"
               className="input"
@@ -289,7 +311,10 @@ function StartOrJoin({ place, open, onDone }: { place: Place; open: boolean; onD
             <Plus aria-hidden="true" size={18} /> Start community
           </button>
         </form>
-        <form onSubmit={(e) => void run(e, () => joinCommunity(code), "You joined the community.")} className="space-y-3">
+        <form
+          onSubmit={(e) => void run(e, () => joinCommunity(code), "You joined the community.")}
+          className="space-y-3"
+        >
           <Field id="circle-code" label="Have an invite code?">
             <input
               id="circle-code"

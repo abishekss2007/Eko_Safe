@@ -1,4 +1,15 @@
-import { CalendarDays, CloudRain, Droplets, Flame, History, Snowflake, Sparkles, Thermometer, Trophy, Wind } from "lucide-react";
+import {
+  CalendarDays,
+  CloudRain,
+  Droplets,
+  Flame,
+  History,
+  Snowflake,
+  Sparkles,
+  Thermometer,
+  Trophy,
+  Wind,
+} from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { useAsync } from "../hooks/useAsync";
 import { useLocalStorage } from "../hooks/useLocalStorage";
@@ -6,10 +17,12 @@ import { fetchHistory } from "../lib/api";
 import { dayLabel, fmt, hourLabel } from "../lib/format";
 import { bandStyle } from "../lib/naqi";
 import type { DaySummary, HistoryReport, PeriodRecord, Place } from "../types";
+import { ErrorNote } from "./ErrorNote";
 
 const ARCHIVE_POLL_MS = 6000;
 const ARCHIVE_POLLS = 20;
 
+/** Periods (in days) the history view can show. */
 export const PERIODS = [7, 30, 90] as const;
 type Period = (typeof PERIODS)[number];
 
@@ -45,15 +58,7 @@ function Stat({ icon, label, children }: { icon: ReactNode; label: string; child
 }
 
 /** One day's weather and air at a glance. Used for yesterday here and for any picked day on the home page. */
-export function DayCard({
-  day,
-  title,
-  anomaly = null,
-}: {
-  day: DaySummary;
-  title: string;
-  anomaly?: number | null;
-}) {
+export function DayCard({ day, title, anomaly = null }: { day: DaySummary; title: string; anomaly?: number | null }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -81,7 +86,8 @@ export function DayCard({
       <p className="text-sm text-slate-700">
         {day.pm2_5_mean !== null && (
           <>
-            Average PM2.5 {fmt(day.pm2_5_mean)} µg/m³, peak {fmt(day.pm2_5_peak)} µg/m³. Humidity {fmt(day.humidity_mean)}%.{" "}
+            Average PM2.5 {fmt(day.pm2_5_mean)} µg/m³, peak {fmt(day.pm2_5_peak)} µg/m³. Humidity{" "}
+            {fmt(day.humidity_mean)}%.{" "}
           </>
         )}
         {anomaly !== null &&
@@ -93,7 +99,19 @@ export function DayCard({
   );
 }
 
-function RecordCard({ icon, label, value, record, extra }: { icon: ReactNode; label: string; value: string; record: PeriodRecord; extra?: ReactNode }) {
+function RecordCard({
+  icon,
+  label,
+  value,
+  record,
+  extra,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+  record: PeriodRecord;
+  extra?: ReactNode;
+}) {
   return (
     <li className="rounded-2xl border border-slate-200 bg-white p-3 sm:p-4">
       <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-700">
@@ -111,8 +129,22 @@ function Records({ report }: { report: HistoryReport }) {
   const r = report.records;
   return (
     <ul aria-label="Records for this period" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {r.hottest && <RecordCard icon={<Flame aria-hidden="true" size={14} />} label="Hottest" value={`${fmt(r.hottest.value, 1)} °C`} record={r.hottest} />}
-      {r.coldest && <RecordCard icon={<Snowflake aria-hidden="true" size={14} />} label="Coldest" value={`${fmt(r.coldest.value, 1)} °C`} record={r.coldest} />}
+      {r.hottest && (
+        <RecordCard
+          icon={<Flame aria-hidden="true" size={14} />}
+          label="Hottest"
+          value={`${fmt(r.hottest.value, 1)} °C`}
+          record={r.hottest}
+        />
+      )}
+      {r.coldest && (
+        <RecordCard
+          icon={<Snowflake aria-hidden="true" size={14} />}
+          label="Coldest"
+          value={`${fmt(r.coldest.value, 1)} °C`}
+          record={r.coldest}
+        />
+      )}
       {r.worst_air && (
         <RecordCard
           icon={<Wind aria-hidden="true" size={14} />}
@@ -123,7 +155,12 @@ function Records({ report }: { report: HistoryReport }) {
         />
       )}
       {r.pm2_5_peak && (
-        <RecordCard icon={<Droplets aria-hidden="true" size={14} />} label="Peak PM2.5" value={`${fmt(r.pm2_5_peak.value)} µg/m³`} record={r.pm2_5_peak} />
+        <RecordCard
+          icon={<Droplets aria-hidden="true" size={14} />}
+          label="Peak PM2.5"
+          value={`${fmt(r.pm2_5_peak.value)} µg/m³`}
+          record={r.pm2_5_peak}
+        />
       )}
       {r.cleanest_air && (
         <RecordCard
@@ -134,8 +171,22 @@ function Records({ report }: { report: HistoryReport }) {
           extra={<p className="text-sm font-semibold text-slate-900">{r.cleanest_air.category}</p>}
         />
       )}
-      {r.wettest && <RecordCard icon={<CloudRain aria-hidden="true" size={14} />} label="Wettest day" value={`${fmt(r.wettest.value, 1)} mm`} record={r.wettest} />}
-      {r.windiest && <RecordCard icon={<Wind aria-hidden="true" size={14} />} label="Windiest day" value={`${fmt(r.windiest.value)} km/h`} record={r.windiest} />}
+      {r.wettest && (
+        <RecordCard
+          icon={<CloudRain aria-hidden="true" size={14} />}
+          label="Wettest day"
+          value={`${fmt(r.wettest.value, 1)} mm`}
+          record={r.wettest}
+        />
+      )}
+      {r.windiest && (
+        <RecordCard
+          icon={<Wind aria-hidden="true" size={14} />}
+          label="Windiest day"
+          value={`${fmt(r.windiest.value)} km/h`}
+          record={r.windiest}
+        />
+      )}
     </ul>
   );
 }
@@ -171,10 +222,17 @@ function TrendChart({ days, hottest }: { days: DaySummary[]; hottest: string | n
               const lo = d.temp_min_c ?? hi;
               const isHottest = d.date === hottest;
               return (
-                <div key={d.date} className="relative flex-1" title={`${dayLabel(d.date)}: ${fmt(lo, 1)}–${fmt(hi, 1)} °C`}>
+                <div
+                  key={d.date}
+                  className="relative flex-1"
+                  title={`${dayLabel(d.date)}: ${fmt(lo, 1)}–${fmt(hi, 1)} °C`}
+                >
                   <div
                     className={`absolute inset-x-0 rounded ${isHottest ? "bg-orange-600" : "bg-sky-500"}`}
-                    style={{ bottom: `${((lo - bottom) / span) * 100}%`, height: `${Math.max(2, ((hi - lo) / span) * 100)}%` }}
+                    style={{
+                      bottom: `${((lo - bottom) / span) * 100}%`,
+                      height: `${Math.max(2, ((hi - lo) / span) * 100)}%`,
+                    }}
                   />
                 </div>
               );
@@ -219,19 +277,35 @@ function TrendChart({ days, hottest }: { days: DaySummary[]; hottest: string | n
             <caption className="sr-only">Daily weather and air quality</caption>
             <thead>
               <tr>
-                <th scope="col" className="py-1">Date</th>
-                <th scope="col" className="py-1">High °C</th>
-                <th scope="col" className="py-1">Low °C</th>
-                <th scope="col" className="py-1">Rain mm</th>
-                <th scope="col" className="py-1">Wind km/h</th>
-                <th scope="col" className="py-1">PM2.5 µg/m³</th>
-                <th scope="col" className="py-1">NAQI</th>
+                <th scope="col" className="py-1">
+                  Date
+                </th>
+                <th scope="col" className="py-1">
+                  High °C
+                </th>
+                <th scope="col" className="py-1">
+                  Low °C
+                </th>
+                <th scope="col" className="py-1">
+                  Rain mm
+                </th>
+                <th scope="col" className="py-1">
+                  Wind km/h
+                </th>
+                <th scope="col" className="py-1">
+                  PM2.5 µg/m³
+                </th>
+                <th scope="col" className="py-1">
+                  NAQI
+                </th>
               </tr>
             </thead>
             <tbody>
               {[...days].reverse().map((d) => (
                 <tr key={d.date} className="border-t border-slate-100">
-                  <th scope="row" className="py-1 font-medium">{dayLabel(d.date)}</th>
+                  <th scope="row" className="py-1 font-medium">
+                    {dayLabel(d.date)}
+                  </th>
                   <td className="py-1 tabular-nums">
                     {fmt(d.temp_max_c, 1)}
                     {d.temp_max_time && <span className="text-slate-700"> ({hourLabel(d.temp_max_time)})</span>}
@@ -274,10 +348,14 @@ function LongTerm({ report }: { report: HistoryReport }) {
         )}
         {today && (
           <li>
-            On {new Date(2000, today.month - 1, today.day).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}:
+            On{" "}
+            {new Date(2000, today.month - 1, today.day).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}
+            :
             {today.record_high && (
               <>
-                {" "}record high <strong>{fmt(today.record_high.value, 1)} °C</strong> in {today.record_high.date.slice(0, 4)}
+                {" "}
+                record high <strong>{fmt(today.record_high.value, 1)} °C</strong> in{" "}
+                {today.record_high.date.slice(0, 4)}
               </>
             )}
             {today.record_low && (
@@ -285,13 +363,14 @@ function LongTerm({ report }: { report: HistoryReport }) {
                 , record low <strong>{fmt(today.record_low.value, 1)} °C</strong> in {today.record_low.date.slice(0, 4)}
               </>
             )}
-            {today.average_high_c !== null && <>, usual high {fmt(today.average_high_c, 1)} °C</>} ({today.years} years).
+            {today.average_high_c !== null && <>, usual high {fmt(today.average_high_c, 1)} °C</>} ({today.years}{" "}
+            years).
           </li>
         )}
       </ul>
       <p className="mt-2 text-xs">
-        Daily highs and lows from the ERA5 reanalysis (about a 9 km grid), {sinceYear} to {dayLabel(lt.until, true)}. A local
-        weather station may read a little differently.
+        Daily highs and lows from the ERA5 reanalysis (about a 9 km grid), {sinceYear} to {dayLabel(lt.until, true)}. A
+        local weather station may read a little differently.
       </p>
     </div>
   );
@@ -304,7 +383,9 @@ export function HistoryPanel({ place }: { place: Place }) {
   const key = `${place.latitude},${place.longitude},${period}`;
   const [poll, setPoll] = useState({ key, n: 0 });
   const refresh = poll.key === key ? poll.n : 0;
-  const history = useAsync(`${key}#${refresh}`, (signal) => fetchHistory(place.latitude, place.longitude, period, signal));
+  const history = useAsync(`${key}#${refresh}`, (signal) =>
+    fetchHistory(place.latitude, place.longitude, period, signal),
+  );
   const report = history.data;
   const pending = Boolean(report?.long_term_pending) && !history.loading;
   useEffect(() => {
@@ -324,26 +405,35 @@ export function HistoryPanel({ place }: { place: Place }) {
           <label
             key={p}
             className={`cursor-pointer rounded-full border px-4 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-600 ${
-              p === period ? "border-white/50 bg-iris text-snow" : "border-slate-900/15 bg-slate-900/5 text-slate-800 hover:bg-slate-900/10"
+              p === period
+                ? "border-white/50 bg-iris text-snow"
+                : "border-slate-900/15 bg-slate-900/5 text-slate-800 hover:bg-slate-900/10"
             }`}
           >
-            <input type="radio" name="history-period" value={p} checked={p === period} onChange={() => setPeriod(p)} className="sr-only" />
+            <input
+              type="radio"
+              name="history-period"
+              value={p}
+              checked={p === period}
+              onChange={() => setPeriod(p)}
+              className="sr-only"
+            />
             {p} days
           </label>
         ))}
       </fieldset>
 
       <div aria-live="polite" aria-busy={history.loading} className="space-y-6">
-        {history.error && !report && (
-          <p role="alert" className="rounded-2xl bg-red-50 p-4 text-red-900">
-            {history.error}
-          </p>
-        )}
+        {history.error && !report && <ErrorNote className="p-4">{history.error}</ErrorNote>}
         {!report && history.loading && <p className="text-slate-700">Loading past weather and air…</p>}
         {report && (
           <>
             {report.yesterday ? (
-              <DayCard day={report.yesterday} title={`Yesterday in ${place.name}`} anomaly={report.long_term?.yesterday_vs_average_c ?? null} />
+              <DayCard
+                day={report.yesterday}
+                title={`Yesterday in ${place.name}`}
+                anomaly={report.long_term?.yesterday_vs_average_c ?? null}
+              />
             ) : (
               <p className="text-slate-700">Yesterday&apos;s readings are not available yet.</p>
             )}
@@ -379,8 +469,8 @@ export function HistoryPanel({ place }: { place: Place }) {
             )}
 
             <p className="text-xs text-slate-700">
-              Times are local to {place.name}. Daily NAQI is the CPCB index of 24-hour averages and needs at least 16 hourly
-              readings. Sources: {report.sources.join("; ")}.
+              Times are local to {place.name}. Daily NAQI is the CPCB index of 24-hour averages and needs at least 16
+              hourly readings. Sources: {report.sources.join("; ")}.
             </p>
           </>
         )}

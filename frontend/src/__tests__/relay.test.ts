@@ -28,7 +28,9 @@ describe("browser relay", () => {
           relayed = true;
           return json({ id: "relay-id-0123456789abcdef" });
         }
-        return relayed ? json({ ok: true }) : json({ detail: "Air-quality provider is unavailable", relay: [FORECAST] }, 502);
+        return relayed
+          ? json({ ok: true })
+          : json({ detail: "Air-quality provider is unavailable", relay: [FORECAST] }, 502);
       }),
     );
 

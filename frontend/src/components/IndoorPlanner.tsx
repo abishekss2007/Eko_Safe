@@ -19,18 +19,24 @@ const DEFAULT_FORM: Form = {
   budget_tier: "zero_rupee",
 };
 
-const IMPACT_CLASS = { high: "bg-emerald-800 text-white", medium: "bg-emerald-100 text-emerald-950", low: "bg-slate-200" };
+const IMPACT_CLASS = {
+  high: "bg-emerald-800 text-white",
+  medium: "bg-emerald-100 text-emerald-950",
+  low: "bg-slate-200",
+};
 
 interface Props {
   context: Pick<IndoorRequest, "latitude" | "longitude" | "simulate" | "language">;
 }
 
+/** Sizes a purifier for a room and ranks indoor fixes, cheapest first. */
 export function IndoorPlanner({ context }: Props) {
   const [form, setForm] = useState<Form>(DEFAULT_FORM);
   const [result, setResult] = useState<IndoorResponse | null>(null);
   const [status, setStatus] = useState("");
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }));
-  const setRoom = (key: keyof Form["room"], value: number) => setForm((f) => ({ ...f, room: { ...f.room, [key]: value } }));
+  const setRoom = (key: keyof Form["room"], value: number) =>
+    setForm((f) => ({ ...f, room: { ...f.room, [key]: value } }));
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -53,7 +59,11 @@ export function IndoorPlanner({ context }: Props) {
         <fieldset className="grid grid-cols-3 gap-2">
           <legend className="mb-1 text-sm font-semibold">Room size (metres)</legend>
           {(["length_m", "width_m", "height_m"] as const).map((key) => (
-            <Field key={key} id={`room-${key}`} label={{ length_m: "Length", width_m: "Width", height_m: "Height" }[key]}>
+            <Field
+              key={key}
+              id={`room-${key}`}
+              label={{ length_m: "Length", width_m: "Width", height_m: "Height" }[key]}
+            >
               <input
                 id={`room-${key}`}
                 type="number"
@@ -70,24 +80,50 @@ export function IndoorPlanner({ context }: Props) {
         </fieldset>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="fuel" label="Cooking fuel">
-            <select id="fuel" className="input" value={form.cooking_fuel} onChange={(e) => set("cooking_fuel", e.target.value as Form["cooking_fuel"])}>
+            <select
+              id="fuel"
+              className="input"
+              value={form.cooking_fuel}
+              onChange={(e) => set("cooking_fuel", e.target.value as Form["cooking_fuel"])}
+            >
               <option value="lpg">LPG gas</option>
               <option value="induction">Induction / electric</option>
               <option value="solid_fuel">Wood, dung or coal</option>
             </select>
           </Field>
           <Field id="ventilation" label="Usual ventilation">
-            <select id="ventilation" className="input" value={form.ventilation} onChange={(e) => set("ventilation", e.target.value as Form["ventilation"])}>
+            <select
+              id="ventilation"
+              className="input"
+              value={form.ventilation}
+              onChange={(e) => set("ventilation", e.target.value as Form["ventilation"])}
+            >
               <option value="windows_open_daytime">Windows open in the day</option>
               <option value="mostly_closed">Mostly closed</option>
               <option value="exhaust_fan">Exhaust fan</option>
             </select>
           </Field>
           <Field id="cadr" label="Purifier CADR (m³/h, 0 if none)">
-            <input id="cadr" type="number" className="input" min={0} max={2000} value={form.purifier_cadr_m3h} onChange={(e) => set("purifier_cadr_m3h", Number(e.target.value))} />
+            <input
+              id="cadr"
+              type="number"
+              className="input"
+              min={0}
+              max={2000}
+              value={form.purifier_cadr_m3h}
+              onChange={(e) => set("purifier_cadr_m3h", Number(e.target.value))}
+            />
           </Field>
           <Field id="filter-age" label="Filter age (months)">
-            <input id="filter-age" type="number" className="input" min={0} max={60} value={form.filter_age_months} onChange={(e) => set("filter_age_months", Number(e.target.value))} />
+            <input
+              id="filter-age"
+              type="number"
+              className="input"
+              min={0}
+              max={60}
+              value={form.filter_age_months}
+              onChange={(e) => set("filter_age_months", Number(e.target.value))}
+            />
           </Field>
         </div>
         <fieldset>
@@ -95,12 +131,23 @@ export function IndoorPlanner({ context }: Props) {
           <div className="flex flex-wrap gap-4">
             {(["dry", "wet"] as const).map((v) => (
               <label key={v} className="flex min-h-[44px] items-center gap-2">
-                <input type="radio" name="sweeping" className="h-5 w-5" checked={form.sweeping === v} onChange={() => set("sweeping", v)} />
+                <input
+                  type="radio"
+                  name="sweeping"
+                  className="h-5 w-5"
+                  checked={form.sweeping === v}
+                  onChange={() => set("sweeping", v)}
+                />
                 {v === "dry" ? "Dry sweeping" : "Wet mopping"}
               </label>
             ))}
             <label className="flex min-h-[44px] items-center gap-2">
-              <input type="checkbox" className="h-5 w-5" checked={form.incense_or_coil} onChange={(e) => set("incense_or_coil", e.target.checked)} />
+              <input
+                type="checkbox"
+                className="h-5 w-5"
+                checked={form.incense_or_coil}
+                onChange={(e) => set("incense_or_coil", e.target.checked)}
+              />
               Incense or mosquito coils
             </label>
           </div>
@@ -110,7 +157,13 @@ export function IndoorPlanner({ context }: Props) {
           <div className="flex flex-wrap gap-4">
             {(Object.keys(RUPEE_TIERS) as CostTier[]).map((tier) => (
               <label key={tier} className="flex min-h-[44px] items-center gap-2">
-                <input type="radio" name="budget" className="h-5 w-5" checked={form.budget_tier === tier} onChange={() => set("budget_tier", tier)} />
+                <input
+                  type="radio"
+                  name="budget"
+                  className="h-5 w-5"
+                  checked={form.budget_tier === tier}
+                  onChange={() => set("budget_tier", tier)}
+                />
                 {RUPEE_TIERS[tier]}
               </label>
             ))}
@@ -154,7 +207,9 @@ export function IndoorPlanner({ context }: Props) {
                     <span className="font-bold">
                       {i + 1}. {fix.title}
                     </span>
-                    <span className="rounded-full border border-slate-500 px-2 text-sm">{RUPEE_TIERS[fix.cost_tier]}</span>
+                    <span className="rounded-full border border-slate-500 px-2 text-sm">
+                      {RUPEE_TIERS[fix.cost_tier]}
+                    </span>
                     <span className={`rounded-full px-2 text-sm ${IMPACT_CLASS[fix.impact]}`}>{fix.impact} impact</span>
                   </div>
                   <p>{pretty(result.narrative.explanations[i] ?? fix.reason)}</p>

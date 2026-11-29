@@ -168,15 +168,7 @@ export interface Place {
 export type Language = ShieldRequest["language"];
 export type NarrativeSource = "gemini" | "rules";
 export type CostTier = "zero_rupee" | "under_1000" | "under_5000";
-export type Mode =
-  | "car_petrol_solo"
-  | "two_wheeler"
-  | "auto_rickshaw"
-  | "bus"
-  | "metro"
-  | "carpool"
-  | "walk"
-  | "cycle";
+export type Mode = "car_petrol_solo" | "two_wheeler" | "auto_rickshaw" | "bus" | "metro" | "carpool" | "walk" | "cycle";
 
 interface Located {
   latitude: number;
@@ -269,7 +261,10 @@ export interface CommuteResponse {
       formula_dose: string;
       formula_co2: string;
       sources: string[];
-      modes: Record<string, { label: string; speed_kmh: number; breathing_m3h: number; micro_factor: number; co2_kg_per_km: number }>;
+      modes: Record<
+        string,
+        { label: string; speed_kmh: number; breathing_m3h: number; micro_factor: number; co2_kg_per_km: number }
+      >;
     };
   };
   narrative: ActionNarrative;

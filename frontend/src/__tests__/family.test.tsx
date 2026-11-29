@@ -94,7 +94,9 @@ describe("family members need an account", () => {
 
 describe("demo account", () => {
   it("shows the demo credentials and logs straight in to the family view", async () => {
-    const fetchMock = stubFetch({ "/api/auth/login": { status: 200, body: { id: 1, name: "Demo Family", email: DEMO.email } } });
+    const fetchMock = stubFetch({
+      "/api/auth/login": { status: 200, body: { id: 1, name: "Demo Family", email: DEMO.email } },
+    });
     navigate("/login?next=family");
     renderApp();
     const box = await screen.findByRole("region", { name: "Try the demo account" });

@@ -15,6 +15,7 @@ export interface Household {
   hospitalPhone: string;
 }
 
+/** Age groups offered in the family editor. */
 export const AGE_GROUPS: { value: AgeGroup; label: string }[] = [
   { value: "infant", label: "Infant (under 2)" },
   { value: "child", label: "Child (2-12)" },
@@ -22,6 +23,7 @@ export const AGE_GROUPS: { value: AgeGroup; label: string }[] = [
   { value: "senior", label: "Senior (60+)" },
 ];
 
+/** Health conditions offered in the family editor. */
 export const SENSITIVITIES: { value: Sensitivity; label: string }[] = [
   { value: "asthma", label: "Asthma" },
   { value: "copd", label: "COPD" },
@@ -30,14 +32,18 @@ export const SENSITIVITIES: { value: Sensitivity; label: string }[] = [
   { value: "diabetes", label: "Diabetes" },
 ];
 
+/** Most family members an account can save (matches the server). */
 export const MAX_MEMBERS = 10;
+/** Longest care note, in characters (matches the server). */
 export const CARE_NOTE_MAX = 200;
+/** A family with no members or numbers. */
 export const EMPTY_HOUSEHOLD: Household = { members: [], doctorPhone: "", hospitalPhone: "" };
 
 const PHONE = /\+?\d[\d\s().-]{6,}\d/g;
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 const TOKEN = /Member_(\d{1,2})/g;
 
+/** A blank member with a fresh id. */
 export function newMember(index: number): Member {
   return {
     id: crypto.randomUUID(),
@@ -126,6 +132,7 @@ export function toDto(h: Household): HouseholdDto {
   };
 }
 
+/** Convert the server's family into the editor's shape. */
 export function fromDto(dto: HouseholdDto): Household {
   return parseHousehold({
     members: dto.members.map((m) => ({

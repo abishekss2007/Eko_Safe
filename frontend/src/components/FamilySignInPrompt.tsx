@@ -10,8 +10,8 @@ export function FamilySignInPrompt() {
         Sign in to add your family
       </p>
       <p className="mb-4 text-slate-700">
-        You are browsing as a guest. Create a free account or log in to add family members, save their health
-        conditions and emergency contacts, and get personal smog alerts for each of them.
+        You are browsing as a guest. Create a free account or log in to add family members, save their health conditions
+        and emergency contacts, and get personal smog alerts for each of them.
       </p>
       <div className="flex flex-wrap gap-2">
         <Link href="/signup?next=family" className="btn-primary">

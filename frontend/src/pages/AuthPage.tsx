@@ -93,7 +93,9 @@ export function AuthPage({ mode }: Props) {
       </header>
       <main id="main" className="flex flex-1 items-start justify-center px-4 pb-12 pt-4">
         <div className="view-enter w-full max-w-md rounded-[2rem] bg-white p-6 shadow-glow ring-1 ring-snow/30 sm:p-8">
-          <h1 className="mb-1 text-3xl font-black text-slate-900">{signingUp ? "Create your account" : "Welcome back"}</h1>
+          <h1 className="mb-1 text-3xl font-black text-slate-900">
+            {signingUp ? "Create your account" : "Welcome back"}
+          </h1>
           <p className="mb-6 text-slate-700">
             {signingUp
               ? "Free. Save your family once and get smog alerts for each of them."
@@ -197,7 +199,10 @@ export function AuthPage({ mode }: Props) {
 
           <p className="mt-6 text-center">
             {signingUp ? "Already have an account? " : "New to EkoSafe? "}
-            <Link href={`${signingUp ? "/login" : "/signup"}${window.location.search}`} className="font-semibold text-brand-800 underline underline-offset-4">
+            <Link
+              href={`${signingUp ? "/login" : "/signup"}${window.location.search}`}
+              className="font-semibold text-brand-800 underline underline-offset-4"
+            >
               {signingUp ? "Log in" : "Create an account"}
             </Link>
           </p>

@@ -12,7 +12,17 @@ interface Props {
   redFlags: string[];
 }
 
-function CallLink({ href, icon, label, detail }: { href: string | null; icon: ReactNode; label: string; detail: string }) {
+function CallLink({
+  href,
+  icon,
+  label,
+  detail,
+}: {
+  href: string | null;
+  icon: ReactNode;
+  label: string;
+  detail: string;
+}) {
   if (!href) {
     return (
       <p className="flex min-h-[64px] items-center gap-3 rounded-2xl border-2 border-dashed border-slate-400 p-3 text-slate-700">

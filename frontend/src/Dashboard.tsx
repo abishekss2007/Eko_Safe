@@ -1,151 +1,69 @@
-import { Bot, Clock, History, Home, Leaf, MapPin, MessageCircleQuestion, PhoneCall, PlayCircle, ShieldCheck, Sparkles, TrainFront, UsersRound, Wind } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { AirDashboard } from "./components/AirDashboard";
+import { History, Home, Leaf, MessageCircleQuestion, TrainFront, UsersRound } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { AppHeader } from "./components/AppHeader";
+import { AppNav } from "./components/AppNav";
 import { AssistantChat } from "./components/AssistantChat";
-import { BestWindowChart } from "./components/BestWindowChart";
 import { CivicDrafter } from "./components/CivicDrafter";
 import { CommunityPanel } from "./components/CommunityPanel";
 import { CommutePlanner } from "./components/CommutePlanner";
-import { AccountMenu } from "./components/AccountMenu";
-import { DateStrip, DayView } from "./components/DayPicker";
 import { DemoBar } from "./components/DemoBar";
-import { FamilySignInPrompt } from "./components/FamilySignInPrompt";
-import { ForecastSheet } from "./components/ForecastSheet";
 import { HistoryPanel } from "./components/HistoryPanel";
-import { HouseholdEditor } from "./components/HouseholdEditor";
 import { ImpactTracker } from "./components/ImpactTracker";
-import { InstallButton } from "./components/InstallButton";
 import { IndoorPlanner } from "./components/IndoorPlanner";
 import { LifestyleForm } from "./components/LifestyleForm";
-import { LocationBar, QUICK_PICKS } from "./components/LocationBar";
 import { RoutineCard } from "./components/RoutineCard";
 import { Section } from "./components/Section";
-import { ShieldResults } from "./components/ShieldResults";
-import { SosPanel } from "./components/SosPanel";
-import { TodayPlan } from "./components/TodayPlan";
-import { WeatherHero } from "./components/WeatherHero";
+import { ViewPanel } from "./components/ViewPanel";
 import { useAsync } from "./hooks/useAsync";
 import { useDebounced } from "./hooks/useDebounced";
 import { useDemo } from "./hooks/useDemo";
 import { useFamily } from "./hooks/useFamily";
 import { useLocalStorage } from "./hooks/useLocalStorage";
 import { useSmogNotification } from "./hooks/useSmogNotification";
+import { useViewNavigation } from "./hooks/useViewNavigation";
 import { fetchAir, fetchDemoShield, fetchPlan, fetchRoutine, fetchShield } from "./lib/api";
 import { useAuth } from "./lib/auth";
-import { fmt, pretty } from "./lib/format";
-import { tokenize, untokenize, type Household } from "./lib/household";
+import { DEMO_HOUSEHOLD } from "./lib/demoFamily";
+import { AMBULANCE, EMERGENCY, basicHandoff } from "./lib/emergency";
+import { pretty } from "./lib/format";
+import { tokenize, untokenize } from "./lib/household";
 import { parseImpact, today, type ImpactEntry } from "./lib/impact";
 import { LANGUAGES, useLanguage } from "./lib/language";
 import { DEFAULT_LIFESTYLE, isCustomized, parseLifestyle } from "./lib/lifestyle";
 import { isAlertLevel } from "./lib/naqi";
-import { Link } from "./lib/router";
-import { ThemeToggle } from "./lib/theme";
+import { DEFAULT_PLACE, parsePlace, placeKey as keyOf } from "./lib/place";
 import { speak, stopSpeaking } from "./lib/speech";
-import type { AirReport, Language, Lifestyle, Place } from "./types";
+import { viewFor, viewInfo, type View } from "./lib/views";
+import type { Lifestyle, Place } from "./types";
+import { FamilyView } from "./views/FamilyView";
+import { TodayView } from "./views/TodayView";
 
-// Indian emergency lines, kept client-side so SOS works offline (source: assumptions.json).
-const AMBULANCE = "108";
-const EMERGENCY = "112";
-const DEFAULT_PLACE = QUICK_PICKS[0] as Place;
+/** Wait this long after the last change before refetching family-specific advice. */
+const REFETCH_DELAY_MS = 600;
 
 /**
- * Shown only during the guided demo; never saved over the family's own data.
- * Same people, in the same order, as the server's demo family (Member_1 = Dadi...).
+ * The signed-in (or guest) app: seven tabs that share one place, language and family.
+ *
+ * Data flow: the place and the simulate switch drive the air report; the family (as anonymous
+ * Member_N codes) adds today's plan and the Health Shield; the Ask tab adds the lifestyle routine.
  */
-const DEMO_HOUSEHOLD: Household = {
-  members: [
-    {
-      id: "demo-dadi",
-      name: "Dadi",
-      ageGroup: "senior",
-      sensitivities: ["copd"],
-      careNote: "Dr. Sharma: keep the nebulizer ready in winter and skip the morning walk.",
-    },
-    { id: "demo-aarav", name: "Aarav", ageGroup: "child", sensitivities: ["asthma"], careNote: "Rescue inhaler in school bag." },
-    { id: "demo-meera", name: "Meera", ageGroup: "adult", sensitivities: ["pregnancy"], careNote: "" },
-    { id: "demo-raj", name: "Raj", ageGroup: "adult", sensitivities: [], careNote: "" },
-  ],
-  doctorPhone: "",
-  hospitalPhone: "",
-};
-
-const SAVE_STATUS = {
-  idle: "",
-  loading: "Loading your family…",
-  saving: "Saving to your account…",
-  saved: "Saved to your account.",
-  error: "",
-} as const;
-
-const VIEWS = [
-  { id: "today", label: "Today", title: "Today", Icon: Sparkles },
-  { id: "ask", label: "Ask AI", title: "Ask EkoSafe AI", Icon: Bot },
-  { id: "family", label: "Family", title: "Family & SOS", Icon: ShieldCheck },
-  { id: "history", label: "History", title: "Weather and air history", Icon: History },
-  { id: "commute", label: "Commute", title: "Cleaner commute", Icon: TrainFront },
-  { id: "home", label: "Home air", short: "Home", title: "Clean air at home", Icon: Home },
-  { id: "impact", label: "Community", short: "Together", title: "Community and impact", Icon: UsersRound },
-] as const;
-type View = (typeof VIEWS)[number]["id"];
-
-// Old in-page anchors and demo targets map onto the view that holds them.
-const VIEW_FOR: Record<string, View> = {
-  today: "today",
-  air: "today",
-  top: "today",
-  family: "family",
-  shield: "family",
-  sos: "family",
-  home: "home",
-  indoor: "home",
-  commute: "commute",
-  history: "history",
-  records: "history",
-  impact: "impact",
-  community: "impact",
-  ask: "ask",
-  assistant: "ask",
-  routine: "ask",
-};
-
-function viewFromHash(): View {
-  return VIEW_FOR[window.location.hash.slice(1)] ?? "today";
-}
-
-function parsePlace(raw: unknown): Place {
-  const p = raw as Partial<Place> | null;
-  return p &&
-    typeof p.name === "string" &&
-    typeof p.latitude === "number" &&
-    typeof p.longitude === "number" &&
-    Math.abs(p.latitude) <= 90 &&
-    Math.abs(p.longitude) <= 180
-    ? { name: p.name.slice(0, 80), latitude: p.latitude, longitude: p.longitude }
-    : DEFAULT_PLACE;
-}
-
-function basicHandoff(air: AirReport | null): string {
-  if (!air) return "I am calling about a family member who is having trouble breathing. Please tell us what to do now.";
-  return (
-    `I am calling about a family member who is having trouble breathing. Outdoor air here is NAQI ${air.naqi.value} ` +
-    `(${air.naqi.category}), PM2.5 ${fmt(air.current.pm2_5)} µg/m³, temperature ${fmt(air.current.temperature_c)} °C. ` +
-    "Please tell us what to do right now."
-  );
-}
-
 export default function Dashboard({ startDemo = false }: { startDemo?: boolean }) {
-  const { language, setLanguage } = useLanguage();
+  const { language } = useLanguage();
   const [place, setPlace] = useLocalStorage<Place>("saanssafe.place", parsePlace, DEFAULT_PLACE);
   const { user } = useAuth();
   const signedIn = Boolean(user);
   const family = useFamily(user ? user.id : null);
   const [impact, setImpact] = useLocalStorage<ImpactEntry[]>("saanssafe.impact", parseImpact, []);
-  const [lifestyle, setLifestyle] = useLocalStorage<Lifestyle>("saanssafe.lifestyle", parseLifestyle, DEFAULT_LIFESTYLE);
+  const [lifestyle, setLifestyle] = useLocalStorage<Lifestyle>(
+    "saanssafe.lifestyle",
+    parseLifestyle,
+    DEFAULT_LIFESTYLE,
+  );
   const [simulate, setSimulate] = useState(false);
   const [demoCommute, setDemoCommute] = useState(0);
   const [demoFamily, setDemoFamily] = useState(false);
   // A past day picked on the home page; it belongs to one place, so a new place starts on today.
-  const placeKey = `${place.latitude},${place.longitude}`;
+  const placeKey = keyOf(place);
   const [picked, setPicked] = useState<{ place: string; day: string | null }>({ place: placeKey, day: null });
 
   const household = demoFamily ? DEMO_HOUSEHOLD : family.household;
@@ -154,11 +72,11 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
   const guestDemo = demoFamily && !signedIn;
   const context = { latitude: place.latitude, longitude: place.longitude, simulate, language };
 
-  const airKey = `${place.latitude},${place.longitude},${simulate}`;
+  const airKey = `${placeKey},${simulate}`;
   const air = useAsync(airKey, (signal) => fetchAir(place.latitude, place.longitude, simulate, signal));
 
   const payload = useMemo(() => tokenize(members), [members]);
-  const familyKey = useDebounced(`${airKey}|${language}|${JSON.stringify(payload)}`, 600);
+  const familyKey = useDebounced(`${airKey}|${language}|${JSON.stringify(payload)}`, REFETCH_DELAY_MS);
   const plan = useAsync(`${familyKey}|${guestDemo}`, (signal) =>
     fetchPlan({ ...context, members: guestDemo ? [] : payload }, signal),
   );
@@ -168,7 +86,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
 
   // The routine loads once the Ask view has been opened, then follows place, language and lifestyle.
   const [askOpened, setAskOpened] = useState(false);
-  const routineKey = useDebounced(`${airKey}|${language}|${JSON.stringify(lifestyle)}`, 600);
+  const routineKey = useDebounced(`${airKey}|${language}|${JSON.stringify(lifestyle)}`, REFETCH_DELAY_MS);
   const routine = useAsync(askOpened ? routineKey : null, (signal) => fetchRoutine({ ...context, lifestyle }, signal));
 
   const result = payload.length ? shield.data : null;
@@ -180,7 +98,11 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
     const top = result.risk.members.find((m) => m.risk_level === result.risk.highest_level);
     const text = result.narrative.member_alerts.find((a) => a.member_id === top?.member_id);
     if (!text) return null;
-    return { key: `${familyKey}|${result.risk.highest_level}`, title: show(text.notification_title), body: show(text.notification_body) };
+    return {
+      key: `${familyKey}|${result.risk.highest_level}`,
+      title: show(text.notification_title),
+      body: show(text.notification_body),
+    };
   }, [result, familyKey, show]);
   const notifications = useSmogNotification(alert);
 
@@ -206,37 +128,9 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
     },
   );
 
-  const [chosenView, setChosenView] = useState<View>(viewFromHash);
+  const { chosenView, openView, register } = useViewNavigation();
   // During the guided demo the view follows the demo step; afterwards it returns to the user's choice.
-  const view: View = demo.current ? (VIEW_FOR[demo.current.target] ?? "today") : chosenView;
-  const viewRefs = useRef<Partial<Record<View, HTMLDivElement | null>>>({});
-
-  // Typing or following an address such as /app#history (or #sos) while the app is open switches tabs too.
-  useEffect(() => {
-    const onHash = () => {
-      const anchor = window.location.hash.slice(1);
-      setChosenView(viewFromHash());
-      window.setTimeout(() => {
-        const target = anchor && !VIEWS.some((v) => v.id === anchor) ? document.getElementById(anchor) : null;
-        if (target) target.scrollIntoView?.({ block: "start" });
-        else window.scrollTo?.({ top: 0 });
-      }, 0);
-    };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
-
-  const openView = (next: View, focusId?: string) => {
-    setChosenView(next);
-    window.history.replaceState(null, "", `#${next}`);
-    window.setTimeout(() => {
-      const target = (focusId && document.getElementById(focusId)) || viewRefs.current[next];
-      target?.focus({ preventScroll: true });
-      if (focusId) target?.scrollIntoView?.({ block: "start" });
-      else window.scrollTo?.({ top: 0 });
-    }, 0);
-  };
-  const current = VIEWS.find((v) => v.id === view) ?? VIEWS[0];
+  const view: View = demo.current ? viewFor(demo.current.target) : chosenView;
   if (view === "ask" && !askOpened) setAskOpened(true);
   // The round middle button on phones opens the AI assistant.
   const openAsk = () => openView("ask", "assistant-input");
@@ -246,247 +140,54 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
   const logCommute = (entry: { label: string; dose_ug: number; co2_kg: number }) =>
     setImpact((all) => [...all, { id: crypto.randomUUID(), date: today(), ...entry }]);
 
+  const panel = (id: View) => ({ view: id, current: view, panelRef: register(id) });
+
   return (
     <>
       <a href="#main" className="skip-link">
         Skip to main content
       </a>
 
-      <nav
-        aria-label="App sections"
-        className="tabbar nav-float fixed inset-x-3 z-30 mx-auto max-w-xl rounded-[30px] border lg:inset-y-4 lg:left-4 lg:right-auto lg:mx-0 lg:flex lg:w-64 lg:max-w-none lg:flex-col lg:overflow-y-auto lg:rounded-[28px] lg:px-4 lg:py-6"
-      >
-        <Link href="/" className="mb-8 hidden items-center gap-2 px-3 text-xl font-black text-slate-950 lg:flex" aria-label="EkoSafe home">
-          <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-iris-light to-iris text-snow">
-            <Wind size={20} />
-          </span>
-          EkoSafe
-        </Link>
-        <ul className="relative mx-auto grid max-w-xl grid-cols-7 items-end px-1 pb-1 lg:pb-0 lg:mx-0 lg:max-w-none lg:grid-cols-1 lg:gap-1 lg:px-0">
-          {VIEWS.map((v, i) => {
-            const { id, label, Icon } = v;
-            const short = "short" in v ? v.short : null;
-            const active = view === id;
-            return [
-              i === 4 && (
-                <li key="ask-fab" className="flex justify-center lg:hidden">
-                  <button
-                    type="button"
-                    onClick={openAsk}
-                    aria-current={active ? "page" : undefined}
-                    className="float-bob -mt-8 mb-2 grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-[#f5f5f9] to-[#dadfe7] text-iris shadow-[0_8px_20px_rgba(0,0,0,0.35),inset_0_2px_0_rgba(255,255,255,0.9)] ring-[3px] ring-white/40 transition active:scale-95"
-                  >
-                    <Bot aria-hidden="true" size={30} strokeWidth={2.25} />
-                    <span className="sr-only">Ask EkoSafe AI</span>
-                  </button>
-                </li>
-              ),
-              <li key={id} className={id === "ask" ? "hidden lg:block" : undefined}>
-                <button
-                  type="button"
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => openView(id)}
-                  className={`group flex min-h-[60px] w-full flex-col items-center justify-center gap-0.5 text-[11px] font-semibold transition duration-200 ease-out lg:min-h-[44px] lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base lg:hover:translate-x-1 ${
-                    active ? "text-slate-950 lg:bg-iris/30 lg:shadow-md lg:shadow-black/10" : "text-slate-600 hover:text-slate-950 lg:hover:bg-slate-900/10"
-                  }`}
-                >
-                  <span
-                    className={`grid h-8 w-10 place-items-center rounded-full transition duration-200 ease-out group-hover:-translate-y-0.5 lg:h-auto lg:w-auto lg:group-hover:translate-y-0 ${active ? "-translate-y-1 bg-iris text-snow shadow-lg shadow-iris/50 lg:translate-y-0 lg:bg-transparent lg:text-current lg:shadow-none" : ""}`}
-                  >
-                    <Icon aria-hidden="true" size={20} />
-                  </span>
-                  {short ? (
-                    <>
-                      <span className="lg:hidden">{short}</span>
-                      <span className="hidden lg:inline">{label}</span>
-                    </>
-                  ) : (
-                    label
-                  )}
-                </button>
-              </li>,
-            ];
-          })}
-        </ul>
-        <InstallButton variant="menu" className="mt-4 hidden border-t border-slate-900/10 pt-4 lg:block" />
-        <div className="card mt-auto hidden p-4 text-sm text-slate-700 lg:block">
-          <p className="mb-1 font-bold text-slate-950">Private by design</p>
-          Your family is saved to your account. The AI only ever sees codes like Member_1, never names.
-        </div>
-      </nav>
+      <AppNav view={view} onOpen={openView} onAsk={openAsk} />
 
       <div className="lg:pl-[18rem]">
-        <header id="top" className="safe-top sticky top-0 z-20 border-b border-slate-900/10 bg-slate-50/60 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:px-4 2xl:max-w-[1480px]">
-            <Link
-              href="/"
-              className="flex items-center gap-2 text-lg font-black text-slate-950 lg:hidden max-[420px]:[header:has(.install-icon)_&]:hidden"
-              aria-label="EkoSafe home"
-            >
-              <span aria-hidden="true" className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-iris-light to-iris text-snow">
-                <Wind size={18} />
-              </span>
-              <span className="hidden sm:inline">EkoSafe</span>
-            </Link>
-            <p className="hidden text-2xl font-bold text-slate-900 lg:block" aria-hidden="true">
-              {current.title}
-            </p>
-            <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
-              <label htmlFor="language" className="sr-only">
-                Language for advice and read-aloud
-              </label>
-              <select
-                id="language"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as Language)}
-                className="min-h-[44px] w-[5.5rem] rounded-2xl border border-slate-900/15 bg-white/60 px-2 text-sm font-medium text-slate-950 sm:w-auto"
-              >
-                {LANGUAGES.map((l) => (
-                  <option key={l.code} value={l.code}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-              <button
-                type="button"
-                className="btn-secondary !px-2.5"
-                onClick={demo.active ? demo.stop : demo.start}
-              >
-                <PlayCircle aria-hidden="true" size={18} />
-                <span className="sr-only sm:not-sr-only">{demo.active ? "Stop demo" : "60-second demo"}</span>
-              </button>
-              <InstallButton variant="icon" className="install-icon lg:hidden" />
-              <ThemeToggle />
-              <a
-                href="#sos"
-                className="btn-danger !px-2.5 sm:!px-4"
-                onClick={(e) => {
-                  e.preventDefault();
-                  openView("family", "sos");
-                }}
-              >
-                <PhoneCall aria-hidden="true" size={18} /> SOS
-              </a>
-              <AccountMenu />
-            </div>
-          </div>
-        </header>
+        <AppHeader
+          title={viewInfo(view).title}
+          demoActive={demo.active}
+          onToggleDemo={demo.active ? demo.stop : demo.start}
+          onSos={() => openView("family", "sos")}
+        />
 
-        <main id="main" tabIndex={-1} className={`mx-auto max-w-6xl px-4 pb-36 pt-4 lg:px-6 lg:pb-12 lg:pt-6 2xl:max-w-[1480px] ${demo.active ? "!pb-60" : ""}`}>
+        <main
+          id="main"
+          tabIndex={-1}
+          className={`mx-auto max-w-6xl px-4 pb-36 pt-4 lg:px-6 lg:pb-12 lg:pt-6 2xl:max-w-[1480px] ${demo.active ? "!pb-60" : ""}`}
+        >
           <h1 className="sr-only">EkoSafe family smog dashboard</h1>
 
-          <div
-            hidden={view !== "today"}
-            ref={(el) => {
-              viewRefs.current.today = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Today"
-            className="view-enter space-y-5"
-          >
-            {/* Phones: hero, forecast and place search stacked. PC: the hero on the left, forecast and search beside it. */}
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start">
-            {!pickedDay && (
-              <>
-                <div className="mx-auto w-full max-w-2xl lg:card lg:sticky lg:top-24 lg:row-span-2 lg:max-w-none lg:overflow-hidden lg:px-6 lg:pb-6">
-                  <WeatherHero
-                    report={report}
-                    placeName={place.name}
-                    loading={air.loading}
-                    onChangePlace={() => openView("today", "place-card")}
-                  />
-                </div>
-                {report && (
-                  <div className="mx-auto w-full min-w-0 max-w-2xl lg:max-w-none">
-                    <ForecastSheet report={report} />
-                  </div>
-                )}
-              </>
-            )}
+          <ViewPanel {...panel("today")} label="Today" className="space-y-5">
+            <TodayView
+              place={place}
+              onPlace={setPlace}
+              simulate={simulate}
+              onSimulate={setSimulate}
+              report={report}
+              air={air}
+              plan={plan}
+              members={members}
+              pickedDay={pickedDay}
+              onPickDay={pickDay}
+              onChangePlace={() => openView("today", "place-card")}
+              onAsk={openAsk}
+              onRoutine={() => openView("ask", "routine-panel-title")}
+            />
+          </ViewPanel>
 
-            <section
-              id="place-card"
-              aria-labelledby="location-title"
-              className={`card scroll-mt-24 p-4 sm:p-5 ${pickedDay ? "lg:col-span-2" : "lg:col-start-2"}`}
-            >
-              <h2 id="location-title" className="mb-3 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-700">
-                <MapPin aria-hidden="true" size={16} /> Where are you?
-              </h2>
-              <LocationBar place={place} onPlace={setPlace} simulate={simulate} onSimulate={setSimulate} />
-            </section>
-            </div>
-
-            <DateStrip place={place} report={report} selected={pickedDay} onSelect={pickDay} />
-
-            {pickedDay && <DayView place={place} day={pickedDay} onBack={() => pickDay(null)} />}
-
-            <div hidden={pickedDay !== null} className={`${pickedDay ? "hidden" : "grid"} gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]`}>
-              <div id="air" className="scroll-mt-24">
-                <section aria-labelledby="air-now-title">
-                  <h2 id="air-now-title" className="sr-only">
-                    Air right now{report?.simulated ? " (simulated)" : ""}
-                  </h2>
-                  <div aria-live="polite" aria-busy={air.loading}>
-                    {air.error && !report && (
-                      <p role="alert" className="rounded-2xl bg-red-50 p-4 text-red-900">
-                        {air.error}
-                      </p>
-                    )}
-                    {!report && air.loading && (
-                      <div className="card grid h-72 place-items-center text-slate-700">
-                        <p>Loading air quality…</p>
-                      </div>
-                    )}
-                    {report && <AirDashboard report={report} placeName={place.name} />}
-                  </div>
-                </section>
-              </div>
-
-              <div id="today" className="scroll-mt-24 space-y-6">
-                <Section id="today-plan" title="Today's plan" icon={<Sparkles aria-hidden="true" />}>
-                  <TodayPlan data={plan.data} members={members} loading={plan.loading} />
-                  {plan.error && !plan.data && (
-                    <p role="alert" className="mt-2 rounded-2xl bg-red-50 p-3 text-red-900">
-                      {plan.error}
-                    </p>
-                  )}
-                </Section>
-                <section aria-labelledby="ask-teaser-title" className="card p-5">
-                  <h2 id="ask-teaser-title" className="mb-2 flex items-center gap-2 text-lg font-semibold text-slate-950">
-                    <Bot aria-hidden="true" size={20} className="text-iris" /> Ask EkoSafe AI
-                  </h2>
-                  <p className="mb-3 text-slate-700">
-                    Personal answers for your place, family and lifestyle, with the impact of every choice.
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    <button type="button" className="btn-primary" onClick={openAsk}>
-                      <MessageCircleQuestion aria-hidden="true" size={18} /> Ask a question
-                    </button>
-                    <button type="button" className="btn-secondary" onClick={() => openView("ask", "routine-panel-title")}>
-                      <Leaf aria-hidden="true" size={18} /> My low-emission routine
-                    </button>
-                  </div>
-                </section>
-                {report && (
-                  <Section id="window" title="Best time to go outside" icon={<Clock aria-hidden="true" />}>
-                    <BestWindowChart forecast={report.forecast} window={report.best_window} />
-                  </Section>
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div
-            hidden={view !== "ask"}
-            ref={(el) => {
-              viewRefs.current.ask = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Ask EkoSafe AI"
+          <ViewPanel
+            {...panel("ask")}
+            label="Ask EkoSafe AI"
             id="ask"
-            className={`view-enter ${view === "ask" ? "grid" : "hidden"} gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start`}
+            className="grid gap-6 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] xl:items-start"
           >
             <Section
               id="assistant-panel"
@@ -513,107 +214,24 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
                 <RoutineCard data={routine.data} loading={routine.loading} error={routine.error} />
               </div>
             </Section>
-          </div>
+          </ViewPanel>
 
-          <div
-            hidden={view !== "family"}
-            ref={(el) => {
-              viewRefs.current.family = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Family and SOS"
-            className="view-enter space-y-6"
-          >
-            <div id="shield" className="scroll-mt-24">
-              <Section
-                id="shield-panel"
-                title="Family Health Shield"
-                description="Personal smog risk and stay-safe steps for each person at home."
-                icon={<ShieldCheck aria-hidden="true" />}
-              >
-                <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-                  <div>
-                    {demoFamily && (
-                      <p className="mb-3 rounded-2xl bg-amber-100 p-3 text-amber-950">
-                        Showing a demo family. Your own family details are untouched.
-                      </p>
-                    )}
-                    {demoFamily || signedIn ? (
-                      <HouseholdEditor household={household} onChange={family.update} readOnly={demoFamily} />
-                    ) : (
-                      <FamilySignInPrompt />
-                    )}
-                    {signedIn && !demoFamily && (
-                      <p role="status" className="mt-3 text-sm text-slate-700">
-                        {SAVE_STATUS[family.status]}
-                      </p>
-                    )}
-                    {family.error && !demoFamily && (
-                      <p role="alert" className="mt-3 rounded-2xl bg-red-50 p-3 text-red-900">
-                        {family.error}
-                      </p>
-                    )}
-                  </div>
-                  <div aria-live="polite" aria-busy={shield.loading}>
-                    {!payload.length && (
-                      <div className="grid h-full min-h-[10rem] place-items-center rounded-2xl border-2 border-dashed border-slate-300 p-6 text-center text-slate-700">
-                        <p>
-                          {signedIn
-                            ? "Add your family members to get personal smog alerts and stay-safe steps."
-                            : "Personal smog alerts for each family member appear here once you sign in and add them."}
-                        </p>
-                      </div>
-                    )}
-                    {shield.loading && payload.length > 0 && <p>Checking your family&apos;s risk…</p>}
-                    {shield.error && (
-                      <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-900">
-                        {shield.error}
-                      </p>
-                    )}
-                    {result && (
-                      <ShieldResults
-                        result={result}
-                        members={members}
-                        notificationPermission={notifications.permission}
-                        onEnableNotifications={notifications.request}
-                      />
-                    )}
-                  </div>
-                </div>
-              </Section>
-            </div>
+          <ViewPanel {...panel("family")} label="Family and SOS" className="space-y-6">
+            <FamilyView
+              household={household}
+              demoFamily={demoFamily}
+              signedIn={signedIn}
+              family={family}
+              memberCount={payload.length}
+              shield={shield}
+              result={result}
+              notifications={notifications}
+              handoff={handoff}
+              urgent={urgent}
+            />
+          </ViewPanel>
 
-            <div id="sos" tabIndex={-1} className={`scroll-mt-24 rounded-3xl ${urgent ? "ring-4 ring-red-600 ring-offset-2 ring-offset-transparent" : ""}`}>
-              <Section
-                id="sos-panel"
-                title="Emergency SOS"
-                description="Works offline. Tap to call, then read the script to the doctor."
-                icon={<PhoneCall aria-hidden="true" />}
-              >
-                <SosPanel
-                  doctorPhone={household.doctorPhone}
-                  hospitalPhone={household.hospitalPhone}
-                  ambulance={result?.emergency_numbers.ambulance ?? AMBULANCE}
-                  emergency={result?.emergency_numbers.national_emergency ?? EMERGENCY}
-                  handoff={handoff}
-                  redFlags={result?.risk.red_flag_symptoms ?? []}
-                />
-              </Section>
-            </div>
-          </div>
-
-          <div
-            hidden={view !== "home"}
-            ref={(el) => {
-              viewRefs.current.home = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Home air"
-            id="indoor"
-            className="view-enter"
-          >
+          <ViewPanel {...panel("home")} label="Home air" id="indoor">
             <Section
               id="indoor-panel"
               title="Clean air at home"
@@ -622,19 +240,9 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
             >
               <IndoorPlanner context={context} />
             </Section>
-          </div>
+          </ViewPanel>
 
-          <div
-            hidden={view !== "history"}
-            ref={(el) => {
-              viewRefs.current.history = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Weather and air history"
-            id="history"
-            className="view-enter"
-          >
+          <ViewPanel {...panel("history")} label="Weather and air history" id="history">
             <Section
               id="history-panel"
               title={`Weather and air history: ${place.name}`}
@@ -644,19 +252,9 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
               {/* Loaded only once the view is opened, so the dashboard's first load stays light. */}
               {view === "history" && <HistoryPanel place={place} />}
             </Section>
-          </div>
+          </ViewPanel>
 
-          <div
-            hidden={view !== "commute"}
-            ref={(el) => {
-              viewRefs.current.commute = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Cleaner commute"
-            id="commute"
-            className="view-enter"
-          >
+          <ViewPanel {...panel("commute")} label="Cleaner commute" id="commute">
             <Section
               id="commute-panel"
               title="Cleaner, low-emission commute"
@@ -665,19 +263,9 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
             >
               <CommutePlanner context={context} onLog={logCommute} demoRun={demoCommute} />
             </Section>
-          </div>
+          </ViewPanel>
 
-          <div
-            hidden={view !== "impact"}
-            ref={(el) => {
-              viewRefs.current.impact = el;
-            }}
-            role="region"
-            tabIndex={-1}
-            aria-label="Your impact"
-            id="impact"
-            className="view-enter space-y-6"
-          >
+          <ViewPanel {...panel("impact")} label="Your impact" id="impact" className="space-y-6">
             <Section
               id="community-panel"
               title="Your clean-air community"
@@ -703,7 +291,7 @@ export default function Dashboard({ startDemo = false }: { startDemo?: boolean }
             >
               <CivicDrafter context={context} />
             </Section>
-          </div>
+          </ViewPanel>
 
           <footer className="mt-10 border-t border-slate-900/10 pt-6">
             <p className="text-sm text-slate-700">

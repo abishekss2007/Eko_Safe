@@ -14,7 +14,11 @@ const SHOW_RAIN_FROM = 10;
 
 function Rain({ chance, active }: { chance: number | null; active: boolean }) {
   return chance !== null && chance >= SHOW_RAIN_FROM ? (
-    <span className={`text-[13px] font-semibold leading-[18px] ${active ? "text-rain" : "text-[#0b7f8a] dark:text-rain"}`}>{fmt(chance)}%</span>
+    <span
+      className={`text-[13px] font-semibold leading-[18px] ${active ? "text-rain" : "text-[#0b7f8a] dark:text-rain"}`}
+    >
+      {fmt(chance)}%
+    </span>
   ) : (
     <span aria-hidden="true" className="h-[18px]" />
   );
@@ -35,7 +39,9 @@ export function ForecastSheet({ report }: { report: AirReport }) {
         ...h,
         // "Now" shows the sky right now, as the big card does; the hourly value is for the start of the hour
         // and can still say night just before sunrise, or day just before sunset.
-        ...(i === 0 && weather.weather_code !== null ? { weather_code: weather.weather_code, is_day: weather.is_day } : {}),
+        ...(i === 0 && weather.weather_code !== null
+          ? { weather_code: weather.weather_code, is_day: weather.is_day }
+          : {}),
         pm2_5: pmByHour.get(h.time.slice(0, 13)) ?? null,
       }))
     : report.forecast.map((p) => ({
@@ -50,7 +56,10 @@ export function ForecastSheet({ report }: { report: AirReport }) {
   const panels = useRef<Record<Tab, HTMLDivElement | null>>({ hourly: null, weekly: null });
   // Mouse users on PC cannot swipe the pill strip, so it gets back/forward buttons.
   const scroll = (direction: 1 | -1) =>
-    panels.current[tab]?.scrollBy({ left: direction * (panels.current[tab]?.clientWidth ?? 300) * 0.8, behavior: "smooth" });
+    panels.current[tab]?.scrollBy({
+      left: direction * (panels.current[tab]?.clientWidth ?? 300) * 0.8,
+      behavior: "smooth",
+    });
 
   const onKey = (e: KeyboardEvent<HTMLButtonElement>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -66,7 +75,11 @@ export function ForecastSheet({ report }: { report: AirReport }) {
         Forecast
       </h2>
       <span aria-hidden="true" className="mx-auto mb-1 block h-[5px] w-12 rounded-full bg-slate-900/30 lg:invisible" />
-      <div role="tablist" aria-label="Forecast" className="relative flex justify-between border-b border-slate-900/15 px-8">
+      <div
+        role="tablist"
+        aria-label="Forecast"
+        className="relative flex justify-between border-b border-slate-900/15 px-8"
+      >
         {TABS.map(({ id, label }) => {
           const active = tab === id;
           return (
@@ -124,7 +137,9 @@ export function ForecastSheet({ report }: { report: AirReport }) {
             const { Icon, tone } = weatherLook(h.weather_code, h.is_day);
             return (
               <li key={h.time} className={`pill ${i === 0 ? "pill-active" : ""}`}>
-                <span className="whitespace-nowrap text-[14px] font-semibold leading-5 tracking-[-0.04em]">{shortHour(h.time, i === 0)}</span>
+                <span className="whitespace-nowrap text-[14px] font-semibold leading-5 tracking-[-0.04em]">
+                  {shortHour(h.time, i === 0)}
+                </span>
                 <span className="flex flex-col items-center">
                   {h.weather_code !== null ? (
                     <Icon aria-hidden="true" size={28} strokeWidth={1.6} className={i === 0 ? "text-snow" : tone} />
@@ -133,7 +148,9 @@ export function ForecastSheet({ report }: { report: AirReport }) {
                   )}
                   <Rain chance={h.precipitation_probability} active={i === 0} />
                 </span>
-                <span className="text-xl leading-6 tabular-nums">{h.temperature_c === null ? "–" : `${fmt(h.temperature_c)}°`}</span>
+                <span className="text-xl leading-6 tabular-nums">
+                  {h.temperature_c === null ? "–" : `${fmt(h.temperature_c)}°`}
+                </span>
                 <span className="text-[11px] font-semibold leading-tight tabular-nums opacity-80">
                   <span aria-hidden="true">PM</span>
                   <span className="sr-only">PM2.5</span> {fmt(h.pm2_5)}
@@ -161,7 +178,9 @@ export function ForecastSheet({ report }: { report: AirReport }) {
               const { Icon, tone } = weatherLook(d.weather_code, true);
               return (
                 <li key={d.date} className={`pill ${i === 0 ? "pill-active" : ""}`}>
-                  <span className="whitespace-nowrap text-[14px] font-semibold leading-5 tracking-[-0.04em]">{shortDay(d.date, i === 0)}</span>
+                  <span className="whitespace-nowrap text-[14px] font-semibold leading-5 tracking-[-0.04em]">
+                    {shortDay(d.date, i === 0)}
+                  </span>
                   <span className="flex flex-col items-center">
                     <Icon aria-hidden="true" size={28} strokeWidth={1.6} className={i === 0 ? "text-snow" : tone} />
                     <Rain chance={d.precipitation_probability} active={i === 0} />

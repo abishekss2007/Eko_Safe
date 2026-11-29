@@ -36,7 +36,10 @@ export function WeatherHero({ report, placeName, loading, onChangePlace }: Props
         style={{ opacity: haze } as CSSProperties}
       />
 
-      <h2 id="hero-place" className="mx-auto max-w-[18ch] truncate text-[34px] font-normal leading-[41px] tracking-[0.01em] text-slate-950">
+      <h2
+        id="hero-place"
+        className="mx-auto max-w-[18ch] truncate text-[34px] font-normal leading-[41px] tracking-[0.01em] text-slate-950"
+      >
         {placeName}
         {report?.simulated && <span className="sr-only"> (simulated smog)</span>}
       </h2>
@@ -60,11 +63,17 @@ export function WeatherHero({ report, placeName, loading, onChangePlace }: Props
           )}
           <div className="relative mx-auto my-3 grid h-36 w-36 place-items-center sm:h-40 sm:w-40">
             <span aria-hidden="true" className="absolute inset-4 rounded-full bg-iris-light/40 blur-2xl" />
-            <Icon aria-hidden="true" strokeWidth={1.4} className={`relative h-full w-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)] ${tone}`} />
+            <Icon
+              aria-hidden="true"
+              strokeWidth={1.4}
+              className={`relative h-full w-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.35)] ${tone}`}
+            />
           </div>
           {band && (
             <p className="flex flex-wrap items-center justify-center gap-2 text-base font-semibold text-slate-900">
-              <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${band.className}`}>
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold ${band.className}`}
+              >
                 <band.Icon aria-hidden="true" size={15} />
                 NAQI {report.naqi.value} · {report.naqi.category}
               </span>
@@ -81,7 +90,11 @@ export function WeatherHero({ report, placeName, loading, onChangePlace }: Props
         </p>
       )}
 
-      <button type="button" onClick={onChangePlace} className="btn-ghost mx-auto mt-3 !min-h-[40px] !rounded-full !px-4 text-sm">
+      <button
+        type="button"
+        onClick={onChangePlace}
+        className="btn-ghost mx-auto mt-3 !min-h-[40px] !rounded-full !px-4 text-sm"
+      >
         <Search aria-hidden="true" size={16} /> Change place
       </button>
     </section>

@@ -18,7 +18,12 @@
     { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
   "shortcuts": [
-    { "name": "Emergency SOS", "short_name": "SOS", "url": "/app#sos", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    {
+      "name": "Emergency SOS",
+      "short_name": "SOS",
+      "url": "/app#sos",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
     { "name": "History", "url": "/app#history", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

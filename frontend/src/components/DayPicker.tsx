@@ -6,6 +6,7 @@ import { dayLabel, fmt, hourLabel } from "../lib/format";
 import { bandStyle } from "../lib/naqi";
 import type { AirReport, DaySummary, HourPoint, Place } from "../types";
 import { DayCard } from "./HistoryPanel";
+import { ErrorNote } from "./ErrorNote";
 
 /** How far back the calendar goes; matches the server's 90 days of hourly history. */
 export const MAX_DAYS_BACK = 90;
@@ -34,7 +35,8 @@ function shortDate(isoDate: string): string {
 }
 
 function NaqiDot({ value, category }: { value: number | null | undefined; category: string | null | undefined }) {
-  if (value === null || value === undefined || !category) return <span className="text-xs text-slate-700">No air data</span>;
+  if (value === null || value === undefined || !category)
+    return <span className="text-xs text-slate-700">No air data</span>;
   const { className, Icon } = bandStyle(category);
   return (
     <span className={`inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-bold ${className}`}>
@@ -79,7 +81,10 @@ export function DateStrip({ place, report, selected, onSelect }: StripProps) {
   return (
     <section aria-labelledby="days-title" className="card p-3 sm:p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <h2 id="days-title" className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-700">
+        <h2
+          id="days-title"
+          className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-slate-700"
+        >
           <CalendarDays aria-hidden="true" size={16} /> Pick a day
         </h2>
         <label className="flex items-center gap-2 text-sm font-semibold text-slate-900">
@@ -92,7 +97,9 @@ export function DateStrip({ place, report, selected, onSelect }: StripProps) {
             onChange={(e) => {
               const value = e.target.value;
               if (!value) return;
-              onSelect(value >= today ? null : value < addDays(today, -MAX_DAYS_BACK) ? addDays(today, -MAX_DAYS_BACK) : value);
+              onSelect(
+                value >= today ? null : value < addDays(today, -MAX_DAYS_BACK) ? addDays(today, -MAX_DAYS_BACK) : value,
+              );
             }}
             className="input !w-auto !py-1"
           />
@@ -105,7 +112,9 @@ export function DateStrip({ place, report, selected, onSelect }: StripProps) {
           return (
             <li key={d} className="shrink-0 grow basis-[5.25rem]">
               <button type="button" aria-pressed={active} onClick={() => onSelect(d)} className={chip(active)}>
-                <span className="text-xs font-semibold uppercase">{d === addDays(today, -1) ? "Yest." : weekday(d)}</span>
+                <span className="text-xs font-semibold uppercase">
+                  {d === addDays(today, -1) ? "Yest." : weekday(d)}
+                </span>
                 <span className="text-sm font-bold">{shortDate(d)}</span>
                 <span className="text-xs tabular-nums opacity-80">
                   {s ? `${fmt(s.temp_max_c)}° / ${fmt(s.temp_min_c)}°` : week.loading ? "…" : "–"}
@@ -116,7 +125,13 @@ export function DateStrip({ place, report, selected, onSelect }: StripProps) {
           );
         })}
         <li className="shrink-0 grow basis-[5.25rem]">
-          <button ref={todayRef} type="button" aria-pressed={selected === null} onClick={() => onSelect(null)} className={chip(selected === null)}>
+          <button
+            ref={todayRef}
+            type="button"
+            aria-pressed={selected === null}
+            onClick={() => onSelect(null)}
+            className={chip(selected === null)}
+          >
             <span className="text-xs font-semibold uppercase">Today</span>
             <span className="text-sm font-bold">{shortDate(today)}</span>
             <span className="text-xs tabular-nums opacity-80">
@@ -126,7 +141,9 @@ export function DateStrip({ place, report, selected, onSelect }: StripProps) {
           </button>
         </li>
       </ul>
-      {week.error && !week.data && <p className="mt-1 text-sm text-slate-700">Past days could not be loaded right now.</p>}
+      {week.error && !week.data && (
+        <p className="mt-1 text-sm text-slate-700">Past days could not be loaded right now.</p>
+      )}
     </section>
   );
 }
@@ -139,11 +156,16 @@ function HourlyChart({ hours }: { hours: HourPoint[] }) {
   const span = Math.max(1, hi - lo);
   const width = Math.max(1, hours.length - 1);
   const points = hours
-    .map((h, i) => (h.temperature_c === null ? null : `${(i / width) * 100},${100 - ((h.temperature_c - lo) / span) * 100}`))
+    .map((h, i) =>
+      h.temperature_c === null ? null : `${(i / width) * 100},${100 - ((h.temperature_c - lo) / span) * 100}`,
+    )
     .filter(Boolean)
     .join(" ");
   const pmMax = Math.max(1, ...hours.map((h) => h.pm2_5 ?? 0));
-  const peak = hours.reduce<HourPoint | null>((best, h) => (h.pm2_5 !== null && (best === null || h.pm2_5 > (best.pm2_5 ?? 0)) ? h : best), null);
+  const peak = hours.reduce<HourPoint | null>(
+    (best, h) => (h.pm2_5 !== null && (best === null || h.pm2_5 > (best.pm2_5 ?? 0)) ? h : best),
+    null,
+  );
   const hasPm = hours.some((h) => h.pm2_5 !== null);
   const lastHour = hours.at(-1);
 
@@ -163,7 +185,13 @@ function HourlyChart({ hours }: { hours: HourPoint[] }) {
             preserveAspectRatio="none"
             className="h-32 flex-1 border-b border-l border-slate-400 text-orange-600"
           >
-            <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            <polyline
+              points={points}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              vectorEffect="non-scaling-stroke"
+            />
           </svg>
         </div>
       </div>
@@ -203,17 +231,29 @@ function HourlyChart({ hours }: { hours: HourPoint[] }) {
             <caption className="sr-only">Hourly weather and PM2.5</caption>
             <thead>
               <tr>
-                <th scope="col" className="py-1">Time</th>
-                <th scope="col" className="py-1">Temp °C</th>
-                <th scope="col" className="py-1">Rain mm</th>
-                <th scope="col" className="py-1">Wind km/h</th>
-                <th scope="col" className="py-1">PM2.5 µg/m³</th>
+                <th scope="col" className="py-1">
+                  Time
+                </th>
+                <th scope="col" className="py-1">
+                  Temp °C
+                </th>
+                <th scope="col" className="py-1">
+                  Rain mm
+                </th>
+                <th scope="col" className="py-1">
+                  Wind km/h
+                </th>
+                <th scope="col" className="py-1">
+                  PM2.5 µg/m³
+                </th>
               </tr>
             </thead>
             <tbody>
               {hours.map((h) => (
                 <tr key={h.time} className="border-t border-slate-100">
-                  <th scope="row" className="py-1 font-medium">{hourLabel(h.time)}</th>
+                  <th scope="row" className="py-1 font-medium">
+                    {hourLabel(h.time)}
+                  </th>
                   <td className="py-1 tabular-nums">{fmt(h.temperature_c, 1)}</td>
                   <td className="py-1 tabular-nums">{fmt(h.precipitation_mm, 1)}</td>
                   <td className="py-1 tabular-nums">{fmt(h.wind_kmh)}</td>
@@ -246,11 +286,7 @@ export function DayView({ place, day, onBack }: { place: Place; day: string; onB
         </button>
       </div>
       <div aria-live="polite" aria-busy={detail.loading} className="space-y-5">
-        {detail.error && !data && (
-          <p role="alert" className="rounded-2xl bg-red-50 p-4 text-red-900">
-            {detail.error}
-          </p>
-        )}
+        {detail.error && !data && <ErrorNote className="p-4">{detail.error}</ErrorNote>}
         {!data && detail.loading && <p className="text-slate-700">Loading that day…</p>}
         {data && (
           <>

@@ -16,10 +16,12 @@ const BANDS: Record<string, BandStyle> = {
   Severe: { className: "bg-naqi-severe text-snow", Icon: Siren },
 };
 
+/** Colours for a NAQI category. */
 export function bandStyle(category: string): BandStyle {
   return BANDS[category] ?? { className: "bg-slate-200 text-black", Icon: Meh };
 }
 
+/** Display names for risk levels. */
 export const RISK_LABELS: Record<RiskLevel, string> = {
   low: "Low",
   moderate: "Moderate",
@@ -28,6 +30,7 @@ export const RISK_LABELS: Record<RiskLevel, string> = {
   emergency: "Emergency",
 };
 
+/** Badge classes for risk levels. */
 export const RISK_CLASSES: Record<RiskLevel, string> = {
   low: "border-green-700 bg-green-50 text-green-900",
   moderate: "border-yellow-700 bg-yellow-50 text-yellow-900",
@@ -36,6 +39,7 @@ export const RISK_CLASSES: Record<RiskLevel, string> = {
   emergency: "border-red-900 bg-red-900 text-white",
 };
 
+/** True for risk levels that should alert the family. */
 export function isAlertLevel(level: RiskLevel): boolean {
   return level === "high" || level === "very_high" || level === "emergency";
 }

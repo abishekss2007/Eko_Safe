@@ -7,6 +7,7 @@ interface Props {
   onChange: (entries: ImpactEntry[]) => void;
 }
 
+/** Logs clean-air habits and shows the PM2.5 dose and CO2 they saved. */
 export function ImpactTracker({ entries, onChange }: Props) {
   const sum = totals(entries);
   const add = (label: string) =>

@@ -7,6 +7,7 @@ import { Field, SourceNote } from "./Field";
 import { HowWeCalculate } from "./HowWeCalculate";
 import { ReadAloudButton } from "./ReadAloudButton";
 
+/** Display names for each travel mode. */
 export const MODE_LABELS: Record<Mode, string> = {
   car_petrol_solo: "Petrol car (alone)",
   two_wheeler: "Two-wheeler",
@@ -19,7 +20,14 @@ export const MODE_LABELS: Record<Mode, string> = {
 };
 
 type Form = Pick<CommuteRequest, "distance_km" | "current_mode" | "departure" | "flexible"> & { duration_min: string };
-export const DEMO_COMMUTE: Form = { distance_km: 12, current_mode: "car_petrol_solo", departure: "09:00", flexible: true, duration_min: "" };
+/** The trip the guided demo fills in. */
+export const DEMO_COMMUTE: Form = {
+  distance_km: 12,
+  current_mode: "car_petrol_solo",
+  departure: "09:00",
+  flexible: true,
+  duration_min: "",
+};
 
 interface Props {
   context: Pick<CommuteRequest, "latitude" | "longitude" | "simulate" | "language">;
@@ -28,6 +36,7 @@ interface Props {
   demoRun?: number;
 }
 
+/** Compares travel modes and departure times for one trip by inhaled PM2.5 and CO2. */
 export function CommutePlanner({ context, onLog, demoRun = 0 }: Props) {
   const [form, setForm] = useState<Form>({ ...DEMO_COMMUTE, current_mode: "two_wheeler", distance_km: 8 });
   const [result, setResult] = useState<CommuteResponse | null>(null);
@@ -79,10 +88,25 @@ export function CommutePlanner({ context, onLog, demoRun = 0 }: Props) {
       <form onSubmit={submit} className="space-y-3">
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="distance" label="One-way distance (km)">
-            <input id="distance" type="number" className="input" min={0.5} max={100} step={0.5} required value={form.distance_km} onChange={(e) => set("distance_km", Number(e.target.value))} />
+            <input
+              id="distance"
+              type="number"
+              className="input"
+              min={0.5}
+              max={100}
+              step={0.5}
+              required
+              value={form.distance_km}
+              onChange={(e) => set("distance_km", Number(e.target.value))}
+            />
           </Field>
           <Field id="mode" label="How you travel now">
-            <select id="mode" className="input" value={form.current_mode} onChange={(e) => set("current_mode", e.target.value as Mode)}>
+            <select
+              id="mode"
+              className="input"
+              value={form.current_mode}
+              onChange={(e) => set("current_mode", e.target.value as Mode)}
+            >
               {Object.entries(MODE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -91,14 +115,34 @@ export function CommutePlanner({ context, onLog, demoRun = 0 }: Props) {
             </select>
           </Field>
           <Field id="departure" label="Usual departure time">
-            <input id="departure" type="time" className="input" required value={form.departure} onChange={(e) => set("departure", e.target.value)} />
+            <input
+              id="departure"
+              type="time"
+              className="input"
+              required
+              value={form.departure}
+              onChange={(e) => set("departure", e.target.value)}
+            />
           </Field>
           <Field id="duration" label="Trip time in minutes (optional)">
-            <input id="duration" type="number" className="input" min={1} max={300} value={form.duration_min} onChange={(e) => set("duration_min", e.target.value)} />
+            <input
+              id="duration"
+              type="number"
+              className="input"
+              min={1}
+              max={300}
+              value={form.duration_min}
+              onChange={(e) => set("duration_min", e.target.value)}
+            />
           </Field>
         </div>
         <label className="flex min-h-[44px] items-center gap-2">
-          <input type="checkbox" className="h-5 w-5" checked={form.flexible} onChange={(e) => set("flexible", e.target.checked)} />
+          <input
+            type="checkbox"
+            className="h-5 w-5"
+            checked={form.flexible}
+            onChange={(e) => set("flexible", e.target.checked)}
+          />
           I can leave up to 2 hours earlier or later
         </label>
         <button type="submit" className="btn-primary">
@@ -149,7 +193,10 @@ export function CommutePlanner({ context, onLog, demoRun = 0 }: Props) {
                 </thead>
                 <tbody>
                   {plan.options.map((o) => (
-                    <tr key={o.mode} className={`border-t border-slate-200 ${o.mode === plan.baseline.mode ? "font-semibold" : ""}`}>
+                    <tr
+                      key={o.mode}
+                      className={`border-t border-slate-200 ${o.mode === plan.baseline.mode ? "font-semibold" : ""}`}
+                    >
                       <th scope="row" className="py-1 font-medium">
                         {o.label}
                         {o.mode === plan.baseline.mode ? " (now)" : ""}
@@ -169,7 +216,11 @@ export function CommutePlanner({ context, onLog, demoRun = 0 }: Props) {
                 className="btn-secondary"
                 disabled={plan.dose_saved_ug <= 0 && plan.co2_saved_kg <= 0}
                 onClick={() => {
-                  onLog({ label: `${rec.label} at ${rec.departure}`, dose_ug: plan.dose_saved_ug, co2_kg: plan.co2_saved_kg });
+                  onLog({
+                    label: `${rec.label} at ${rec.departure}`,
+                    dose_ug: plan.dose_saved_ug,
+                    co2_kg: plan.co2_saved_kg,
+                  });
                   setStatus("Added to your impact tracker.");
                 }}
               >

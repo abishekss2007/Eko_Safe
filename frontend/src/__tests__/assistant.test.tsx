@@ -33,13 +33,19 @@ describe("AssistantChat", () => {
     expect(within(log).getByText(/Saves 12 kg CO₂ a week/)).toBeInTheDocument();
     expect(within(log).getByText(/Answered by Gemini/)).toBeInTheDocument();
     const body = bodyOf(fetchMock, "/api/assistant");
-    expect(body).toMatchObject({ message: "What's a low-emission way to get to work today?", place_name: "New Delhi", history: [] });
+    expect(body).toMatchObject({
+      message: "What's a low-emission way to get to work today?",
+      place_name: "New Delhi",
+      history: [],
+    });
     expect(body.lifestyle.commute_km).toBe(12);
 
     // A follow-up chip sends the earlier turns as history.
     await userEvent.click(within(log).getByRole("button", { name: "When is the cleanest time to go out?" }));
     await waitFor(() => expect(fetchMock.mock.calls.filter(([u]) => String(u) === "/api/assistant")).toHaveLength(2));
-    const second = JSON.parse(String((fetchMock.mock.calls.filter(([u]) => String(u) === "/api/assistant")[1]?.[1] as RequestInit).body));
+    const second = JSON.parse(
+      String((fetchMock.mock.calls.filter(([u]) => String(u) === "/api/assistant")[1]?.[1] as RequestInit).body),
+    );
     expect(second.history.map((t: { role: string }) => t.role)).toEqual(["user", "assistant"]);
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -79,8 +85,20 @@ describe("RoutineCard and LifestyleForm", () => {
 
   it("parses stored lifestyles defensively", () => {
     expect(parseLifestyle("junk")).toEqual(DEFAULT_LIFESTYLE);
-    const parsed = parseLifestyle({ commute_mode: "rocket", commute_km: 900, departure: "25:00", exercise: "evening", burns_waste: "yes" });
-    expect(parsed).toMatchObject({ commute_mode: null, commute_km: 100, departure: "09:00", exercise: "evening", burns_waste: false });
+    const parsed = parseLifestyle({
+      commute_mode: "rocket",
+      commute_km: 900,
+      departure: "25:00",
+      exercise: "evening",
+      burns_waste: "yes",
+    });
+    expect(parsed).toMatchObject({
+      commute_mode: null,
+      commute_km: 100,
+      departure: "09:00",
+      exercise: "evening",
+      burns_waste: false,
+    });
     expect(isCustomized(DEFAULT_LIFESTYLE)).toBe(false);
     expect(isCustomized({ ...DEFAULT_LIFESTYLE, exercise: "morning" })).toBe(true);
   });
@@ -89,7 +107,9 @@ describe("RoutineCard and LifestyleForm", () => {
 describe("CommunityPanel", () => {
   it("asks guests to sign in", async () => {
     const fetchMock = stubFetch();
-    const { container } = render(<CommunityPanel signedIn={false} userId={null} place={PLACE} language="en" simulate={false} />);
+    const { container } = render(
+      <CommunityPanel signedIn={false} userId={null} place={PLACE} language="en" simulate={false} />,
+    );
     expect(screen.getByText("Breathe better together")).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
     expect(await axe(container)).toHaveNoViolations();
@@ -112,7 +132,12 @@ describe("CommunityPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: /Start community/ }));
     expect(await screen.findByRole("heading", { name: "Sunrise Apartments" })).toBeInTheDocument();
     const post = fetchMock.mock.calls.find(([, i]) => i?.method === "POST");
-    expect(JSON.parse(String(post?.[1]?.body))).toEqual({ name: "Sunrise Apartments", place_name: "New Delhi", latitude: 28.61, longitude: 77.21 });
+    expect(JSON.parse(String(post?.[1]?.body))).toEqual({
+      name: "Sunrise Apartments",
+      place_name: "New Delhi",
+      latitude: 28.61,
+      longitude: 77.21,
+    });
   });
 
   it("shows the shared alert, collective impact and toggles a pledge", async () => {
@@ -127,9 +152,15 @@ describe("CommunityPanel", () => {
     expect(screen.getByText("ABCD2345")).toBeInTheDocument();
     expect(screen.getByText("10.0 kg")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /^Pledge: Took the metro/ }));
-    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => String(u) === "/api/communities/7/pledges")).toBe(true));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([u]) => String(u) === "/api/communities/7/pledges")).toBe(true),
+    );
     const call = fetchMock.mock.calls.find(([u]) => String(u) === "/api/communities/7/pledges");
-    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({ action_id: "shared_trip", day: "2026-11-28", done: true });
+    expect(JSON.parse(String((call?.[1] as RequestInit).body))).toEqual({
+      action_id: "shared_trip",
+      day: "2026-11-28",
+      done: true,
+    });
     expect(screen.getByRole("button", { name: /^Undo pledge: No burning/ })).toHaveAttribute("aria-pressed", "true");
     expect(await axe(container)).toHaveNoViolations();
   });

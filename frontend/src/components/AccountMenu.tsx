@@ -18,7 +18,10 @@ export function AccountMenu() {
   return (
     <div className="flex items-center gap-1">
       <span className="hidden items-center gap-1.5 rounded-full bg-slate-100 py-1 pl-1 pr-3 text-sm font-medium text-slate-800 md:inline-flex">
-        <span aria-hidden="true" className="grid h-7 w-7 place-items-center rounded-full bg-iris text-xs font-bold text-snow">
+        <span
+          aria-hidden="true"
+          className="grid h-7 w-7 place-items-center rounded-full bg-iris text-xs font-bold text-snow"
+        >
           {user.name.slice(0, 1).toUpperCase()}
         </span>
         Hi, {user.name}

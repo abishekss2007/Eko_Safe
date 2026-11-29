@@ -12,6 +12,7 @@ interface Props {
   onEnableNotifications: () => void;
 }
 
+/** Per-member risk, stay-safe steps and the option to turn on smog alerts. */
 export function ShieldResults({ result, members, notificationPermission, onEnableNotifications }: Props) {
   const name = (text: string) => pretty(untokenize(text, members));
   const textById = new Map(result.narrative.member_alerts.map((a) => [a.member_id, a]));
@@ -20,13 +21,16 @@ export function ShieldResults({ result, members, notificationPermission, onEnabl
   return (
     <div className="space-y-4">
       {result.risk.should_alert && (
-        <div role="alert" className="rounded-2xl bg-gradient-to-br from-[#991b1b] to-[#881337] p-4 text-snow shadow-lg shadow-black/20">
+        <div
+          role="alert"
+          className="rounded-2xl bg-gradient-to-br from-[#991b1b] to-[#881337] p-4 text-snow shadow-lg shadow-black/20"
+        >
           <p className="flex items-center gap-2 text-lg font-bold">
             <BellRing aria-hidden="true" size={22} /> Smog alert for your family
           </p>
           <p>
-            {atRisk.map((m) => `${name(m.member_id)}: ${RISK_LABELS[m.risk_level]}`).join(" · ")}. Follow the
-            stay-safe steps below and keep the SOS panel ready.
+            {atRisk.map((m) => `${name(m.member_id)}: ${RISK_LABELS[m.risk_level]}`).join(" · ")}. Follow the stay-safe
+            steps below and keep the SOS panel ready.
           </p>
           {notificationPermission === "default" && (
             <button type="button" onClick={onEnableNotifications} className="btn-light mt-3">

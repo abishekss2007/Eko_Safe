@@ -57,9 +57,15 @@ export function BestWindowChart({ forecast, window }: Props) {
           <caption className="sr-only">Hourly PM2.5 forecast</caption>
           <thead>
             <tr>
-              <th scope="col" className="py-1">Time</th>
-              <th scope="col" className="py-1">PM2.5 (µg/m³)</th>
-              <th scope="col" className="py-1">Best window</th>
+              <th scope="col" className="py-1">
+                Time
+              </th>
+              <th scope="col" className="py-1">
+                PM2.5 (µg/m³)
+              </th>
+              <th scope="col" className="py-1">
+                Best window
+              </th>
             </tr>
           </thead>
           <tbody>

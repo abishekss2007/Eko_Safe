@@ -20,6 +20,7 @@ export function initialTheme(): Theme {
 
 const listeners = new Set<() => void>();
 
+/** Apply a theme to the page. */
 export function applyTheme(theme: Theme): void {
   document.documentElement.dataset.theme = theme;
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", theme === "dark" ? "#1c1b33" : "#ece5fd");
@@ -35,6 +36,7 @@ function subscribe(notify: () => void): () => void {
   return () => listeners.delete(notify);
 }
 
+/** Switch between light and dark and remember the choice. */
 export function toggleTheme(): void {
   const next: Theme = current() === "dark" ? "light" : "dark";
   applyTheme(next);
@@ -54,7 +56,13 @@ export function useTheme(): Theme {
 export function ThemeToggle({ className = "btn-ghost" }: { className?: string }) {
   const dark = useTheme() === "dark";
   return (
-    <button type="button" className={`${className} !px-2.5`} aria-pressed={dark} onClick={toggleTheme} title="Dark mode">
+    <button
+      type="button"
+      className={`${className} !px-2.5`}
+      aria-pressed={dark}
+      onClick={toggleTheme}
+      title="Dark mode"
+    >
       {dark ? <Sun aria-hidden="true" size={18} /> : <Moon aria-hidden="true" size={18} />}
       <span className="sr-only">Dark mode</span>
     </button>

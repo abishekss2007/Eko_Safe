@@ -105,7 +105,10 @@ describe("sign up and log in", () => {
   });
 
   it("logs out from the app header and returns to the landing page", async () => {
-    const fetchMock = stubFetch({ "/api/auth/me": { status: 200, body: ACCOUNT }, "/api/auth/logout": { status: 204 } });
+    const fetchMock = stubFetch({
+      "/api/auth/me": { status: 200, body: ACCOUNT },
+      "/api/auth/logout": { status: 204 },
+    });
     navigate("/app");
     renderApp();
     await userEvent.click(await screen.findByRole("button", { name: /Log out/ }));

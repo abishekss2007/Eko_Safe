@@ -4,7 +4,9 @@ import { askAssistant } from "../lib/api";
 import { pretty } from "../lib/format";
 import type { AssistantReply, AssistantRequest, ChatTurn, Lifestyle, MemberPayload, NarrativeSource } from "../types";
 import { ReadAloudButton } from "./ReadAloudButton";
+import { ErrorNote } from "./ErrorNote";
 
+/** Starter questions offered before the first message. */
 export const STARTERS = [
   "What should my family do today?",
   "What's a low-emission way to get to work today?",
@@ -46,15 +48,27 @@ export function AssistantChat({ context, placeName, lifestyle, members, show }: 
     const text = question.trim().slice(0, MAX_MESSAGE);
     if (!text || busy) return;
     const history: ChatTurn[] = messages
-      .map((m): ChatTurn => (m.role === "user" ? { role: "user", text: m.text } : { role: "assistant", text: m.reply.answer }))
+      .map((m): ChatTurn =>
+        m.role === "user" ? { role: "user", text: m.text } : { role: "assistant", text: m.reply.answer },
+      )
       .slice(-MAX_HISTORY);
     setMessages((all) => [...all, { id: crypto.randomUUID(), role: "user", text }]);
     setDraft("");
     setError("");
     setBusy(true);
     try {
-      const data = await askAssistant({ ...context, message: text, history, lifestyle, members, place_name: placeName });
-      setMessages((all) => [...all, { id: crypto.randomUUID(), role: "assistant", reply: data.reply, source: data.source }]);
+      const data = await askAssistant({
+        ...context,
+        message: text,
+        history,
+        lifestyle,
+        members,
+        place_name: placeName,
+      });
+      setMessages((all) => [
+        ...all,
+        { id: crypto.randomUUID(), role: "assistant", reply: data.reply, source: data.source },
+      ]);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "The assistant could not answer. Please try again.");
     } finally {
@@ -109,11 +123,7 @@ export function AssistantChat({ context, placeName, lifestyle, members, show }: 
         <div ref={endRef} />
       </div>
 
-      {error && (
-        <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-900">
-          {error}
-        </p>
-      )}
+      {error && <ErrorNote>{error}</ErrorNote>}
 
       <form onSubmit={submit} className="flex items-end gap-2">
         <label htmlFor="assistant-input" className="sr-only">
@@ -185,7 +195,13 @@ function AssistantMessage({
         {reply.follow_ups.length > 0 && (
           <div role="group" aria-label="Follow-up questions" className="flex flex-wrap gap-2">
             {reply.follow_ups.map((q) => (
-              <button key={q} type="button" className="chip !min-h-[40px] text-left text-sm" onClick={() => onAsk(q)} disabled={busy}>
+              <button
+                key={q}
+                type="button"
+                className="chip !min-h-[40px] text-left text-sm"
+                onClick={() => onAsk(q)}
+                disabled={busy}
+              >
                 {q}
               </button>
             ))}
@@ -195,7 +211,9 @@ function AssistantMessage({
           <ReadAloudButton text={pretty(answer)} label="Read answer" />
           <p className="flex items-center gap-1 text-xs text-slate-700">
             <ShieldCheck aria-hidden="true" size={14} />
-            {source === "gemini" ? "Answered by Gemini, every number checked against live data." : "Built-in answer from our rules (AI unavailable)."}
+            {source === "gemini"
+              ? "Answered by Gemini, every number checked against live data."
+              : "Built-in answer from our rules (AI unavailable)."}
           </p>
         </div>
       </div>

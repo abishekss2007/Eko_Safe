@@ -22,7 +22,8 @@ export const DEMO_STEPS: DemoStep[] = [
   },
   {
     target: "shield",
-    caption: "Family alert: Dadi has COPD, so she is at emergency risk. Each person gets stay-safe steps and a doctor's-note reminder.",
+    caption:
+      "Family alert: Dadi has COPD, so she is at emergency risk. Each person gets stay-safe steps and a doctor's-note reminder.",
     seconds: 10,
   },
   {
@@ -44,6 +45,7 @@ export const DEMO_STEPS: DemoStep[] = [
   },
 ];
 
+/** Runs the guided demo: advances DEMO_STEPS on a timer, fires each step's action and cleans up on stop. */
 export function useDemo(autoStart: boolean, onAction: (action: DemoStep["action"]) => void, onEnd: () => void) {
   const [step, setStep] = useState(autoStart ? 0 : -1);
   const actions = useRef(onAction);

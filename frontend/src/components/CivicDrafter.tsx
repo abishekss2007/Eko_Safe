@@ -41,15 +41,31 @@ export function CivicDrafter({ context }: Props) {
             ] as const
           ).map(([value, label]) => (
             <label key={value} className="flex min-h-[44px] items-center gap-2">
-              <input type="radio" name="civic-kind" className="h-5 w-5" checked={kind === value} onChange={() => setKind(value)} />
+              <input
+                type="radio"
+                name="civic-kind"
+                className="h-5 w-5"
+                checked={kind === value}
+                onChange={() => setKind(value)}
+              />
               {label}
             </label>
           ))}
         </fieldset>
         <Field id="locality" label="Locality or society (optional)">
-          <input id="locality" className="input" maxLength={60} value={locality} onChange={(e) => setLocality(e.target.value)} />
+          <input
+            id="locality"
+            className="input"
+            maxLength={60}
+            value={locality}
+            onChange={(e) => setLocality(e.target.value)}
+          />
         </Field>
-        <Field id="observation" label="What have you seen? (optional)" hint={`${observation.length}/300. Don't include names or phone numbers.`}>
+        <Field
+          id="observation"
+          label="What have you seen? (optional)"
+          hint={`${observation.length}/300. Don't include names or phone numbers.`}
+        >
           <textarea
             id="observation"
             className="input min-h-[5rem]"

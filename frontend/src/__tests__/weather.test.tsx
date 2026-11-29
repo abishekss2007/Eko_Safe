@@ -21,7 +21,13 @@ const OUTLOOK: WeatherOutlook = {
     is_day: true,
   })),
   daily: ["2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24", "2026-11-25", "2026-11-26"].map(
-    (date, i) => ({ date, weather_code: i === 1 ? 95 : 45, temp_max_c: 17 + i, temp_min_c: 8, precipitation_probability: i === 1 ? 80 : 0 }),
+    (date, i) => ({
+      date,
+      weather_code: i === 1 ? 95 : 45,
+      temp_max_c: 17 + i,
+      temp_min_c: 8,
+      precipitation_probability: i === 1 ? 80 : 0,
+    }),
   ),
 };
 const WITH_WEATHER: AirReport = { ...AIR, weather: OUTLOOK };
@@ -94,7 +100,12 @@ describe("ForecastSheet", () => {
   it("shows the sky now on the Now pill, matching the big card", () => {
     const dusk: AirReport = {
       ...AIR,
-      weather: { ...OUTLOOK, weather_code: 0, is_day: true, hourly: OUTLOOK.hourly.map((h) => ({ ...h, weather_code: 0, is_day: false })) },
+      weather: {
+        ...OUTLOOK,
+        weather_code: 0,
+        is_day: true,
+        hourly: OUTLOOK.hourly.map((h) => ({ ...h, weather_code: 0, is_day: false })),
+      },
     };
     const { container } = render(<ForecastSheet report={dusk} />);
     const pills = container.querySelectorAll("li.pill");

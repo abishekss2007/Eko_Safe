@@ -20,18 +20,48 @@ import { Link } from "../lib/router";
 import { ThemeToggle } from "../lib/theme";
 
 const FEATURES = [
-  { Icon: Siren, title: "Live smog + winter trap alert", text: "Indian CPCB NAQI with a detector for cold, still air that traps smog where your family breathes." },
-  { Icon: BellRing, title: "Family Health Shield", text: "Personal risk for grandparents, kids and anyone with asthma, COPD or heart disease, with alerts and stay-safe steps." },
-  { Icon: PhoneCall, title: "One-tap SOS", text: "Call your doctor, 108 or 112 in one tap, with a 30-second script that tells the doctor exactly what is happening." },
-  { Icon: Home, title: "Clean air at home", text: "How much purifier your room needs, and the free fixes that cut indoor smoke first." },
-  { Icon: TrainFront, title: "Cleaner commute", text: "Which way and when to travel to breathe less PM2.5 and emit less CO₂, with the maths shown." },
-  { Icon: Languages, title: "Your language, read aloud", text: "Advice in English, Hindi, Tamil, Bengali or Marathi, read aloud for elders." },
+  {
+    Icon: Siren,
+    title: "Live smog + winter trap alert",
+    text: "Indian CPCB NAQI with a detector for cold, still air that traps smog where your family breathes.",
+  },
+  {
+    Icon: BellRing,
+    title: "Family Health Shield",
+    text: "Personal risk for grandparents, kids and anyone with asthma, COPD or heart disease, with alerts and stay-safe steps.",
+  },
+  {
+    Icon: PhoneCall,
+    title: "One-tap SOS",
+    text: "Call your doctor, 108 or 112 in one tap, with a 30-second script that tells the doctor exactly what is happening.",
+  },
+  {
+    Icon: Home,
+    title: "Clean air at home",
+    text: "How much purifier your room needs, and the free fixes that cut indoor smoke first.",
+  },
+  {
+    Icon: TrainFront,
+    title: "Cleaner commute",
+    text: "Which way and when to travel to breathe less PM2.5 and emit less CO₂, with the maths shown.",
+  },
+  {
+    Icon: Languages,
+    title: "Your language, read aloud",
+    text: "Advice in English, Hindi, Tamil, Bengali or Marathi, read aloud for elders.",
+  },
 ];
 
 const STEPS = [
   { title: "Measure", text: "Live PM2.5, PM10, NO₂, temperature and wind for your street from Open-Meteo." },
-  { title: "Calculate", text: "Tested code computes the NAQI, risk tiers, purifier size and commute dose. Every constant has a cited source." },
-  { title: "Explain", text: "Gemini turns the verified numbers into calm advice. If it writes a number we didn't calculate, we don't show it." },
+  {
+    title: "Calculate",
+    text: "Tested code computes the NAQI, risk tiers, purifier size and commute dose. Every constant has a cited source.",
+  },
+  {
+    title: "Explain",
+    text: "Gemini turns the verified numbers into calm advice. If it writes a number we didn't calculate, we don't show it.",
+  },
 ];
 
 /** Public front door: the pitch, then sign up, log in, or go straight in as a guest. */
@@ -47,81 +77,93 @@ export function LandingPage() {
         Skip to main content
       </a>
       <header className="absolute inset-x-0 top-0 z-10 text-snow">
-          <nav aria-label="Main" className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5">
-            <Link href="/" className="flex items-center gap-2 text-2xl font-black text-snow">
-              <span aria-hidden="true" className={LOGO_MARK}>
-                <Wind size={20} />
-              </span>
-              EkoSafe
+        <nav
+          aria-label="Main"
+          className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5"
+        >
+          <Link href="/" className="flex items-center gap-2 text-2xl font-black text-snow">
+            <span aria-hidden="true" className={LOGO_MARK}>
+              <Wind size={20} />
+            </span>
+            EkoSafe
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle className="btn text-snow hover:bg-snow/10" />
+            <Link href="/login" className="btn text-snow ring-1 ring-snow/30 hover:bg-snow/10">
+              Log in
             </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              <ThemeToggle className="btn text-snow hover:bg-snow/10" />
-              <Link href="/login" className="btn text-snow ring-1 ring-snow/30 hover:bg-snow/10">
-                Log in
-              </Link>
-              <Link href="/signup" className="btn bg-snow text-iris hover:bg-[#ece5fd]">
-                Sign up free
-              </Link>
-            </div>
-          </nav>
+            <Link href="/signup" className="btn bg-snow text-iris hover:bg-[#ece5fd]">
+              Sign up free
+            </Link>
+          </div>
+        </nav>
       </header>
 
       <main id="main">
-          <section aria-labelledby="hero-title" className="relative isolate overflow-hidden rounded-b-[2.5rem] text-snow">
-            <NightSky />
-            <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-36">
-              <div className="view-enter">
-                <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-iris/40 px-3 py-1 text-sm text-[#e9e3ff] ring-1 ring-snow/20">
-                  <ShieldCheck aria-hidden="true" size={16} /> Built for Indian winters · CPCB NAQI
-                </p>
-                <h1 id="hero-title" ref={heading} className="mb-5 text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl">
-                  Breathe safer through{" "}
-                  <span className="bg-gradient-to-r from-[#c4b5fd] via-[#f0abfc] to-[#40cbd8] bg-clip-text text-transparent">
-                    winter smog.
-                  </span>
-                </h1>
-                <p className="mb-9 max-w-xl text-lg leading-relaxed text-[#ebebf5]/80 sm:text-xl">
-                  EkoSafe tells your family when it is safe to step out, who should stay in, what to do at home,
-                  and who to call when breathing gets hard. One plan, every morning.
-                </p>
-                <div className="flex flex-wrap gap-3">
-                  <Link
-                    href="/signup"
-                    className="btn bg-gradient-to-br from-iris-light to-iris px-6 text-lg text-snow shadow-lg shadow-[#7b5fe0]/40 ring-1 ring-snow/25 hover:-translate-y-0.5 hover:from-[#8b71ea] hover:to-iris-hover"
-                  >
-                    Create free account <ArrowRight aria-hidden="true" size={20} />
-                  </Link>
-                  <Link href="/app?demo=1" className="btn px-6 text-lg text-snow ring-1 ring-snow/30 hover:bg-snow/10">
-                    <PlayCircle aria-hidden="true" size={20} /> Watch the 60-second demo
-                  </Link>
-                </div>
-                <p className="mt-5 text-[#ebebf5]/70">
-                  Just looking?{" "}
-                  <Link href="/app" className="font-semibold text-snow underline decoration-[#c4b5fd] decoration-2 underline-offset-4">
-                    Continue as a guest
-                  </Link>
-                  . No account needed.
-                </p>
+        <section aria-labelledby="hero-title" className="relative isolate overflow-hidden rounded-b-[2.5rem] text-snow">
+          <NightSky />
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:pt-36">
+            <div className="view-enter">
+              <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-iris/40 px-3 py-1 text-sm text-[#e9e3ff] ring-1 ring-snow/20">
+                <ShieldCheck aria-hidden="true" size={16} /> Built for Indian winters · CPCB NAQI
+              </p>
+              <h1
+                id="hero-title"
+                ref={heading}
+                className="mb-5 text-5xl font-black leading-[1.05] tracking-tight sm:text-6xl"
+              >
+                Breathe safer through{" "}
+                <span className="bg-gradient-to-r from-[#c4b5fd] via-[#f0abfc] to-[#40cbd8] bg-clip-text text-transparent">
+                  winter smog.
+                </span>
+              </h1>
+              <p className="mb-9 max-w-xl text-lg leading-relaxed text-[#ebebf5]/80 sm:text-xl">
+                EkoSafe tells your family when it is safe to step out, who should stay in, what to do at home, and who
+                to call when breathing gets hard. One plan, every morning.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/signup"
+                  className="btn bg-gradient-to-br from-iris-light to-iris px-6 text-lg text-snow shadow-lg shadow-[#7b5fe0]/40 ring-1 ring-snow/25 hover:-translate-y-0.5 hover:from-[#8b71ea] hover:to-iris-hover"
+                >
+                  Create free account <ArrowRight aria-hidden="true" size={20} />
+                </Link>
+                <Link href="/app?demo=1" className="btn px-6 text-lg text-snow ring-1 ring-snow/30 hover:bg-snow/10">
+                  <PlayCircle aria-hidden="true" size={20} /> Watch the 60-second demo
+                </Link>
               </div>
-
-              <figure className="view-enter rounded-[2rem] bg-iris/25 p-5 shadow-glow ring-1 ring-snow/20 backdrop-blur-xl sm:p-6">
-                <figcaption className="mb-4 flex items-center justify-between gap-2 text-sm text-[#ebebf5]/70">
-                  <span>Example: a severe smog morning in Delhi</span>
-                  <span className="rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-ink-950">Live demo</span>
-                </figcaption>
-                <NaqiGauge value={418} category="Severe" size="md" />
-                <p className="mb-4 mt-3 text-center font-semibold text-snow">Cold, still air is trapping smog near the ground.</p>
-                <div className="rounded-2xl bg-gradient-to-br from-[#991b1b] to-[#86198f] p-4 text-snow">
-                  <p className="mb-2 text-lg font-bold">Today: keep Dadi indoors. Go out only 2–4 PM.</p>
-                  <ul className="list-disc space-y-1 pl-5 text-snow/90">
-                    <li>Run the purifier in Dadi&apos;s room, doors closed.</li>
-                    <li>Wet-mop today, no incense.</li>
-                    <li>Take the metro at 11:00 to cut PM2.5 by 60%.</li>
-                  </ul>
-                </div>
-              </figure>
+              <p className="mt-5 text-[#ebebf5]/70">
+                Just looking?{" "}
+                <Link
+                  href="/app"
+                  className="font-semibold text-snow underline decoration-[#c4b5fd] decoration-2 underline-offset-4"
+                >
+                  Continue as a guest
+                </Link>
+                . No account needed.
+              </p>
             </div>
-          </section>
+
+            <figure className="view-enter rounded-[2rem] bg-iris/25 p-5 shadow-glow ring-1 ring-snow/20 backdrop-blur-xl sm:p-6">
+              <figcaption className="mb-4 flex items-center justify-between gap-2 text-sm text-[#ebebf5]/70">
+                <span>Example: a severe smog morning in Delhi</span>
+                <span className="rounded-full bg-sun px-2 py-0.5 text-xs font-bold text-ink-950">Live demo</span>
+              </figcaption>
+              <NaqiGauge value={418} category="Severe" size="md" />
+              <p className="mb-4 mt-3 text-center font-semibold text-snow">
+                Cold, still air is trapping smog near the ground.
+              </p>
+              <div className="rounded-2xl bg-gradient-to-br from-[#991b1b] to-[#86198f] p-4 text-snow">
+                <p className="mb-2 text-lg font-bold">Today: keep Dadi indoors. Go out only 2–4 PM.</p>
+                <ul className="list-disc space-y-1 pl-5 text-snow/90">
+                  <li>Run the purifier in Dadi&apos;s room, doors closed.</li>
+                  <li>Wet-mop today, no incense.</li>
+                  <li>Take the metro at 11:00 to cut PM2.5 by 60%.</li>
+                </ul>
+              </div>
+            </figure>
+          </div>
+        </section>
 
         <section aria-labelledby="features-title" className="mx-auto max-w-6xl px-4 py-14">
           <h2 id="features-title" className="mb-8 text-3xl font-extrabold">
@@ -152,7 +194,10 @@ export function LandingPage() {
             <ol className="grid gap-5 md:grid-cols-3">
               {STEPS.map((step, i) => (
                 <li key={step.title} className="card p-6">
-                  <p className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-iris text-lg font-bold text-snow" aria-hidden="true">
+                  <p
+                    className="mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-iris text-lg font-bold text-snow"
+                    aria-hidden="true"
+                  >
                     {i + 1}
                   </p>
                   <h3 className="mb-1 text-lg font-bold">{step.title}</h3>

@@ -3,6 +3,7 @@ import { fmt, pretty } from "../lib/format";
 import type { RoutineResponse, SuggestionKind } from "../types";
 import { SourceNote } from "./Field";
 import { ReadAloudButton } from "./ReadAloudButton";
+import { ErrorNote } from "./ErrorNote";
 
 const KIND: Record<SuggestionKind, { label: string; Icon: typeof Leaf; className: string }> = {
   routine: { label: "Routine", Icon: Bike, className: "bg-sky-100 text-sky-950" },
@@ -11,14 +12,20 @@ const KIND: Record<SuggestionKind, { label: string; Icon: typeof Leaf; className
 };
 
 /** Today's low-emission routine: decided by the lifestyle engine, explained by Gemini. */
-export function RoutineCard({ data, loading, error }: { data: RoutineResponse | null; loading: boolean; error: string | null }) {
+export function RoutineCard({
+  data,
+  loading,
+  error,
+}: {
+  data: RoutineResponse | null;
+  loading: boolean;
+  error: string | null;
+}) {
   if (!data) {
     return (
       <div aria-busy={loading}>
         {error ? (
-          <p role="alert" className="rounded-2xl bg-red-50 p-3 text-red-900">
-            {error}
-          </p>
+          <ErrorNote>{error}</ErrorNote>
         ) : (
           <p>{loading ? "Building your routine…" : "Tell us about your day to get a routine."}</p>
         )}
@@ -51,7 +58,9 @@ export function RoutineCard({ data, loading, error }: { data: RoutineResponse | 
           return (
             <li key={s.id} className="rounded-2xl border border-slate-900/10 bg-white/50 p-4">
               <div className="mb-1 flex flex-wrap items-center gap-2">
-                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${kind.className}`}>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${kind.className}`}
+                >
                   <kind.Icon aria-hidden="true" size={14} /> {kind.label}
                 </span>
                 {s.impact === "high" && <span className="text-xs font-bold uppercase text-red-800">High impact</span>}

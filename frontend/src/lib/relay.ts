@@ -18,6 +18,7 @@ const PROVIDER_URLS = new Set([
   "https://archive-api.open-meteo.com/v1/archive",
   "https://photon.komoot.io/api/",
 ]);
+/** Headers the server uses to identify a browser relay and ask it to fetch provider data. */
 export const RELAY_ID_HEADER = "X-Relay-Id";
 export const RELAY_WANTED_HEADER = "X-Relay-Wanted";
 const MAX_REQUESTS = 8;

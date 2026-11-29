@@ -41,7 +41,8 @@ export function InstallButton({ variant, className = "" }: Props) {
           role="status"
           className={`card z-40 p-3 text-sm text-slate-900 ${menu ? "mt-2" : "absolute right-0 top-full mt-2 w-56"}`}
         >
-          In Safari, tap <Share aria-label="Share" className="inline" size={14} /> Share, then <strong>Add to Home Screen</strong>.
+          In Safari, tap <Share aria-label="Share" className="inline" size={14} /> Share, then{" "}
+          <strong>Add to Home Screen</strong>.
         </p>
       )}
     </div>

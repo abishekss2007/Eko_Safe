@@ -296,11 +296,11 @@
     min-height: 100dvh;
     background:
       radial-gradient(38rem 38rem at 110% -8%, var(--glow-a), transparent 60%),
-      radial-gradient(34rem 34rem at -20% 70%, var(--glow-b), transparent 60%),
-      var(--page);
+      radial-gradient(34rem 34rem at -20% 70%, var(--glow-b), transparent 60%), var(--page);
     background-attachment: fixed;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable", "Segoe UI",
-      Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI Variable", "Segoe UI", Roboto,
+      "Noto Sans", "Helvetica Neue", Arial, sans-serif;
     font-feature-settings: "cv11", "ss01";
     overscroll-behavior-y: none;
     overflow-x: clip;
@@ -364,7 +364,9 @@
     @apply rounded-[28px] border;
     background: var(--glass);
     border-color: var(--glass-edge);
-    box-shadow: var(--glass-shadow), inset 1px 1px 0 rgb(255 255 255 / 0.22);
+    box-shadow:
+      var(--glass-shadow),
+      inset 1px 1px 0 rgb(255 255 255 / 0.22);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     backdrop-filter: blur(18px) saturate(140%);
   }
@@ -373,7 +375,9 @@
     @apply relative flex w-[60px] shrink-0 snap-start flex-col items-center gap-3 rounded-[30px] border px-2 py-4 text-slate-900;
     background: var(--pill);
     border-color: var(--pill-edge);
-    box-shadow: 5px 4px 10px rgb(0 0 0 / 0.18), inset 1px 1px 0 rgb(255 255 255 / 0.25);
+    box-shadow:
+      5px 4px 10px rgb(0 0 0 / 0.18),
+      inset 1px 1px 0 rgb(255 255 255 / 0.25);
   }
   .pill-active {
     @apply border-white/50 bg-iris text-snow;
@@ -471,6 +475,11 @@
 
 /* Smog drawn as a soft brownish haze that fades out at every edge, so it never looks like a box. */
 .smog-veil {
-  background: radial-gradient(48% 46% at 50% 45%, rgb(190 170 140 / 0.55), rgb(150 135 115 / 0.22) 55%, transparent 100%);
+  background: radial-gradient(
+    48% 46% at 50% 45%,
+    rgb(190 170 140 / 0.55),
+    rgb(150 135 115 / 0.22) 55%,
+    transparent 100%
+  );
   filter: blur(8px);
 }

@@ -32,6 +32,7 @@ export function placeLabel(r: GeocodeResult): string {
   return [r.name, r.area, r.admin1, r.country].filter((part, i, all) => part && all.indexOf(part) === i).join(", ");
 }
 
+/** Turn a search result into a saved place with a readable name. */
 export function toPlace(r: GeocodeResult): Place {
   const context = r.area ?? r.admin1 ?? r.country;
   const name = context && context !== r.name ? `${r.name}, ${context}` : r.name;
@@ -63,6 +64,7 @@ interface Props {
   onSimulate: (on: boolean) => void;
 }
 
+/** Place search with type-ahead, recent places, quick picks and the smog simulation switch. */
 export function LocationBar({ place, onPlace, simulate, onSimulate }: Props) {
   const inputId = useId();
   const listId = useId();

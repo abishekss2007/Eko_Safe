@@ -1,7 +1,13 @@
 import { parseHousehold, telHref, tokenize, untokenize, type Member } from "../lib/household";
 
 const members: Member[] = [
-  { id: "a", name: "Asha", ageGroup: "senior", sensitivities: ["copd"], careNote: "Asha must call 98765 43210 or dr@x.in" },
+  {
+    id: "a",
+    name: "Asha",
+    ageGroup: "senior",
+    sensitivities: ["copd"],
+    careNote: "Asha must call 98765 43210 or dr@x.in",
+  },
   { id: "b", name: "Ravi", ageGroup: "child", sensitivities: [], careNote: "" },
 ];
 

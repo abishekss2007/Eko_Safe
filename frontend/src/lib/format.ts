@@ -7,9 +7,13 @@ export function hourLabel(iso: string): string {
 export function dayLabel(isoDate: string, year = false): string {
   const d = new Date(`${isoDate.slice(0, 10)}T00:00:00`);
   if (Number.isNaN(d.getTime())) return isoDate;
-  return d.toLocaleDateString("en-IN", year ? { day: "numeric", month: "short", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" });
+  return d.toLocaleDateString(
+    "en-IN",
+    year ? { day: "numeric", month: "short", year: "numeric" } : { weekday: "short", day: "numeric", month: "short" },
+  );
 }
 
+/** Format a number for display, or a dash when it is missing. */
 export function fmt(value: number | null | undefined, digits = 0): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "–";
   return value.toFixed(digits);
@@ -26,6 +30,7 @@ export function pretty(text: string): string {
     .replace(/(\d) C\b/g, "$1 °C");
 }
 
+/** Labels for indoor-fix cost tiers. */
 export const RUPEE_TIERS: Record<string, string> = {
   zero_rupee: "₹0",
   under_1000: "Under ₹1,000",

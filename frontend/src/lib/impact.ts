@@ -7,6 +7,7 @@ export interface ImpactEntry {
   co2_kg: number;
 }
 
+/** Clean-air habits the impact tracker can log. */
 export const HABITS = [
   "Skipped incense or mosquito coils",
   "Wet-mopped instead of sweeping",
@@ -15,6 +16,7 @@ export const HABITS = [
   "Reported or stopped open burning",
 ] as const;
 
+/** Validate impact entries read from storage, dropping malformed ones. */
 export function parseImpact(raw: unknown): ImpactEntry[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -31,6 +33,7 @@ export function parseImpact(raw: unknown): ImpactEntry[] {
     .slice(-500);
 }
 
+/** Total PM2.5 dose avoided, CO2 saved, actions logged and active days. */
 export function totals(entries: ImpactEntry[]) {
   return {
     dose_ug: entries.reduce((s, e) => s + Math.max(0, e.dose_ug), 0),
@@ -40,6 +43,7 @@ export function totals(entries: ImpactEntry[]) {
   };
 }
 
+/** Today's local date as YYYY-MM-DD. */
 export function today(): string {
   return new Date().toLocaleDateString("en-CA");
 }

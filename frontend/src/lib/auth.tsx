@@ -45,6 +45,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
+/** The signed-in user and the actions that change it. */
 export function useAuth(): AuthState {
   return useContext(AuthContext);
 }

@@ -24,6 +24,7 @@ function Metric({ icon, label, value, unit }: { icon: ReactNode; label: string; 
   );
 }
 
+/** Air right now: the NAQI gauge, pollutant readings and the smog-trap (inversion) check. */
 export function AirDashboard({ report, placeName }: { report: AirReport; placeName: string }) {
   const { naqi, current, inversion } = report;
   return (
@@ -45,15 +46,30 @@ export function AirDashboard({ report, placeName }: { report: AirReport; placeNa
               <p className="mt-2 text-slate-700">{naqi.health_impact}</p>
             </div>
             <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <Metric icon={<Droplets aria-hidden="true" size={14} />} label="PM2.5" value={fmt(current.pm2_5)} unit="µg/m³" />
-              <Metric icon={<Droplets aria-hidden="true" size={14} />} label="PM10" value={fmt(current.pm10)} unit="µg/m³" />
+              <Metric
+                icon={<Droplets aria-hidden="true" size={14} />}
+                label="PM2.5"
+                value={fmt(current.pm2_5)}
+                unit="µg/m³"
+              />
+              <Metric
+                icon={<Droplets aria-hidden="true" size={14} />}
+                label="PM10"
+                value={fmt(current.pm10)}
+                unit="µg/m³"
+              />
               <Metric
                 icon={<Thermometer aria-hidden="true" size={14} />}
                 label="Temp"
                 value={fmt(current.temperature_c, 1)}
                 unit="°C"
               />
-              <Metric icon={<Wind aria-hidden="true" size={14} />} label="Wind" value={fmt(current.wind_kmh, 1)} unit="km/h" />
+              <Metric
+                icon={<Wind aria-hidden="true" size={14} />}
+                label="Wind"
+                value={fmt(current.wind_kmh, 1)}
+                unit="km/h"
+              />
             </dl>
             <p className="text-xs text-slate-600">
               Indian CPCB NAQI, led by {naqi.dominant_pollutant.replace("_", ".").toUpperCase()}.{" "}
