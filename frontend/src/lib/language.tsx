@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import type { Language } from "../types";
+import { STORAGE_KEYS } from "./storage";
 
 /** Supported advice languages with their speech voices. */
 export const LANGUAGES: { code: Language; label: string; speech: string }[] = [
@@ -25,7 +26,7 @@ function parseLanguage(raw: unknown): Language {
 
 /** AI explanations and read-aloud follow this language; `<html lang>` is kept in sync. */
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useLocalStorage<Language>("saanssafe.language", parseLanguage, "en");
+  const [language, setLanguage] = useLocalStorage<Language>(STORAGE_KEYS.language, parseLanguage, "en");
   useEffect(() => {
     document.documentElement.lang = language;
   }, [language]);

@@ -3,9 +3,11 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import { AuthProvider } from "./lib/auth";
 import { LanguageProvider } from "./lib/language";
+import { migrateLegacyStorage } from "./lib/storage";
 import { applyTheme, initialTheme } from "./lib/theme";
 import "./index.css";
 
+migrateLegacyStorage();
 applyTheme(initialTheme());
 
 const root = document.getElementById("root");

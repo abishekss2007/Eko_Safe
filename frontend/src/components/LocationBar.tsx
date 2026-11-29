@@ -4,6 +4,7 @@ import { useDebounced } from "../hooks/useDebounced";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { searchPlaces } from "../lib/api";
 import type { GeocodeResult, Place } from "../types";
+import { STORAGE_KEYS } from "../lib/storage";
 
 /** One-tap picks for India's most-searched cities. Any other place on Earth is a search away. */
 export const QUICK_PICKS: Place[] = [
@@ -74,7 +75,7 @@ export function LocationBar({ place, onPlace, simulate, onSimulate }: Props) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [status, setStatus] = useState("");
-  const [recent, setRecent] = useLocalStorage<Place[]>("saanssafe.recentPlaces", parseRecent, []);
+  const [recent, setRecent] = useLocalStorage<Place[]>(STORAGE_KEYS.recentPlaces, parseRecent, []);
   const pending = useRef<AbortController | null>(null);
   // Set when a choice fills the box, so the debounced effect does not search for it again.
   const chosen = useRef<string | null>(null);

@@ -19,7 +19,7 @@ export function useSmogNotification(alert: { key: string; title: string; body: s
   useEffect(() => {
     if (!alert || permission !== "granted" || lastShown.current === alert.key) return;
     lastShown.current = alert.key;
-    const options: NotificationOptions = { body: alert.body, tag: "saanssafe-smog", icon: "/favicon.svg" };
+    const options: NotificationOptions = { body: alert.body, tag: "ekosafe-smog", icon: "/favicon.svg" };
     const viaWorker = navigator.serviceWorker?.controller
       ? navigator.serviceWorker.ready.then((reg) => reg.showNotification(alert.title, options))
       : Promise.reject(new Error("no worker"));

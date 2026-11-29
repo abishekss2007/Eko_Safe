@@ -1,8 +1,9 @@
 import { Moon, Sun } from "lucide-react";
 import { useSyncExternalStore } from "react";
+import { STORAGE_KEYS } from "./storage";
 
 export type Theme = "light" | "dark";
-const KEY = "saanssafe.theme";
+const KEY = STORAGE_KEYS.theme;
 
 function stored(): Theme | null {
   try {

@@ -73,7 +73,7 @@ describe("LocationBar", () => {
     // The choice is remembered as a recent place.
     const recent = screen.getByRole("group", { name: "Recent places" });
     expect(recent).toHaveTextContent("Varanasi, Uttar Pradesh");
-    expect(JSON.parse(window.localStorage.getItem("saanssafe.recentPlaces") ?? "[]")).toHaveLength(1);
+    expect(JSON.parse(window.localStorage.getItem("ekosafe.recentPlaces") ?? "[]")).toHaveLength(1);
   });
 
   it("picks a suggestion with the mouse", async () => {
@@ -106,7 +106,7 @@ describe("LocationBar", () => {
 
   it("ignores corrupt recent places in storage", () => {
     window.localStorage.setItem(
-      "saanssafe.recentPlaces",
+      "ekosafe.recentPlaces",
       JSON.stringify([{ name: 1 }, "x", { name: "Agra", latitude: 27.18, longitude: 78.01 }]),
     );
     vi.stubGlobal("fetch", stubFetch());

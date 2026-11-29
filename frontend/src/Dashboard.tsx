@@ -7,7 +7,7 @@ import { CivicDrafter } from "./components/CivicDrafter";
 import { CommunityPanel } from "./components/CommunityPanel";
 import { CommutePlanner } from "./components/CommutePlanner";
 import { DemoBar } from "./components/DemoBar";
-import { HistoryPanel } from "./components/HistoryPanel";
+import { HistoryPanel } from "./components/history/HistoryPanel";
 import { ImpactTracker } from "./components/ImpactTracker";
 import { IndoorPlanner } from "./components/IndoorPlanner";
 import { LifestyleForm } from "./components/LifestyleForm";
@@ -37,6 +37,7 @@ import { viewFor, viewInfo, type View } from "./lib/views";
 import type { Lifestyle, Place } from "./types";
 import { FamilyView } from "./views/FamilyView";
 import { TodayView } from "./views/TodayView";
+import { STORAGE_KEYS } from "./lib/storage";
 
 /** Wait this long after the last change before refetching family-specific advice. */
 const REFETCH_DELAY_MS = 600;
@@ -49,13 +50,13 @@ const REFETCH_DELAY_MS = 600;
  */
 export default function Dashboard({ startDemo = false }: { startDemo?: boolean }) {
   const { language } = useLanguage();
-  const [place, setPlace] = useLocalStorage<Place>("saanssafe.place", parsePlace, DEFAULT_PLACE);
+  const [place, setPlace] = useLocalStorage<Place>(STORAGE_KEYS.place, parsePlace, DEFAULT_PLACE);
   const { user } = useAuth();
   const signedIn = Boolean(user);
   const family = useFamily(user ? user.id : null);
-  const [impact, setImpact] = useLocalStorage<ImpactEntry[]>("saanssafe.impact", parseImpact, []);
+  const [impact, setImpact] = useLocalStorage<ImpactEntry[]>(STORAGE_KEYS.impact, parseImpact, []);
   const [lifestyle, setLifestyle] = useLocalStorage<Lifestyle>(
-    "saanssafe.lifestyle",
+    STORAGE_KEYS.lifestyle,
     parseLifestyle,
     DEFAULT_LIFESTYLE,
   );

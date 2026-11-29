@@ -2,7 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import App from "../App";
-import { HistoryPanel } from "../components/HistoryPanel";
+import { HistoryPanel } from "../components/history/HistoryPanel";
 import { LanguageProvider } from "../lib/language";
 import { navigate } from "../lib/router";
 import { HISTORY, stubFetch } from "./fixtures";
@@ -37,7 +37,7 @@ describe("HistoryPanel", () => {
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("days=30"), expect.anything());
     await userEvent.click(screen.getByRole("radio", { name: "7 days" }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining("days=7"), expect.anything()));
-    expect(window.localStorage.getItem("saanssafe.historyDays")).toBe("7");
+    expect(window.localStorage.getItem("ekosafe.historyDays")).toBe("7");
   });
 
   it("still shows the weather when air history and the archive are missing", async () => {

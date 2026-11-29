@@ -14,9 +14,9 @@ Live air alerts, low-emission routines, indoor air hacks and greener choices, ta
 [![Live app](https://img.shields.io/badge/live-ekosafe.vercel.app-7c3aed)](https://ekosafe.vercel.app)
 [![CI](https://github.com/abishekss2007/Eko_Safe/actions/workflows/ci.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/ci.yml)
 [![Android app](https://github.com/abishekss2007/Eko_Safe/actions/workflows/android.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/android.yml)
-![Backend tests](https://img.shields.io/badge/backend%20tests-221%20passing-2ea44f)
+![Backend tests](https://img.shields.io/badge/backend%20tests-222%20passing-2ea44f)
 ![Coverage](https://img.shields.io/badge/coverage-96%25-2ea44f)
-![Frontend tests](https://img.shields.io/badge/frontend%20tests-93%20passing-2ea44f)
+![Frontend tests](https://img.shields.io/badge/frontend%20tests-94%20passing-2ea44f)
 [![CodeQL](https://github.com/abishekss2007/Eko_Safe/actions/workflows/codeql.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -336,7 +336,7 @@ sequenceDiagram
 
 **Code quality.** Lint, format and strict type checks are clean on both sides: ruff with 30 rule sets (including pydocstyle, bandit and a cyclomatic-complexity limit of 10), mypy `--strict`, typescript-eslint strict, Prettier and TypeScript `strict`. Every public Python module, class and function has a docstring and exported TypeScript has JSDoc. The same checks run in [pre-commit](.pre-commit-config.yaml) and `make check`; see [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**Testing.** 221 backend tests at 96% coverage (engines, grounding, sanitizer, Gemini wrapper, relay, guards, every API with a mocked provider, account tests also run against real Postgres in CI) and 93 frontend tests including axe accessibility checks, both with coverage gates. CI runs dependency audits, ruff, mypy, pytest, ESLint, Prettier, TypeScript, Vitest, a production build and a Docker smoke test on every push; CodeQL scans both languages.
+**Testing.** 222 backend tests at 96% coverage (engines, grounding, sanitizer, Gemini wrapper, relay, guards, every API with a mocked provider, account tests also run against real Postgres in CI) and 94 frontend tests including axe accessibility checks, both with coverage gates. CI runs dependency audits, ruff, mypy, pytest, ESLint, Prettier, TypeScript, Vitest, a production build and a Docker smoke test on every push; CodeQL scans both languages.
 
 **Security.**
 - Secrets only from environment variables (`SecretStr`); `.env` is git-ignored.
@@ -436,7 +436,7 @@ Free Render instances sleep after 15 idle minutes, so the first request after a 
 │   │   ├── pages/               landing, sign-up and log-in
 │   │   ├── Dashboard.tsx        app shell: shared state and the seven tabs
 │   │   ├── views/               Today and Family tabs
-│   │   ├── components/          navigation, header and widgets
+│   │   ├── components/          navigation, header and widgets (history/ holds the History tab)
 │   │   ├── hooks/ lib/          state, navigation, API client, i18n, theme, relay
 │   │   └── __tests__/           Vitest + Testing Library + axe
 │   ├── public/                  manifest, icons, service worker

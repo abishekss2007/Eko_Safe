@@ -44,9 +44,9 @@ async def test_signup_login_me_logout_flow() -> None:
 async def test_logout_invalidates_the_session_server_side() -> None:
     async with api_client() as client:
         await client.post("/api/auth/signup", json=SIGNUP)
-        token = client.cookies.get("saanssafe_session")
+        token = client.cookies.get("ekosafe_session")
         await client.post("/api/auth/logout")
-        client.cookies.set("saanssafe_session", token or "", path="/api")
+        client.cookies.set("ekosafe_session", token or "", path="/api")
         assert (await client.get("/api/auth/me")).status_code == 401
 
 
@@ -135,3 +135,15 @@ async def test_spa_routes_serve_index(tmp_path: Path) -> None:
         assert asset.status_code == 200 and "immutable" in asset.headers["cache-control"]
         assert (await client.get("/missing.js")).status_code == 404
         assert (await client.get("/api/nope")).status_code == 404
+
+
+async def test_sessions_from_before_the_rename_still_work() -> None:
+    async with api_client() as client:
+        await client.post("/api/auth/signup", json=SIGNUP)
+        token = client.cookies.get("ekosafe_session")
+        client.cookies.clear()
+        client.cookies.set("saanssafe_session", token or "", path="/api")
+        assert (await client.get("/api/auth/me")).status_code == 200
+        logout = await client.post("/api/auth/logout")
+        assert logout.status_code == 204
+        assert (await client.get("/api/auth/me")).status_code == 401

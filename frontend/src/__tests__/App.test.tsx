@@ -161,7 +161,7 @@ describe("App navigation", () => {
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-pressed", "true");
     expect(document.documentElement.dataset.theme).toBe("dark");
-    expect(window.localStorage.getItem("saanssafe.theme")).toBe("dark");
+    expect(window.localStorage.getItem("ekosafe.theme")).toBe("dark");
     await userEvent.click(toggle);
     expect(document.documentElement.dataset.theme).toBe("light");
   });

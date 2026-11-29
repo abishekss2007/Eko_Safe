@@ -12,7 +12,9 @@ from app.services.auth_service import AuthService, EmailTakenError
 from app.services.guards import LoginGuard
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
-COOKIE = "saanssafe_session"
+COOKIE = "ekosafe_session"
+# Sessions issued before the EkoSafe rename still work until they expire or the user logs out.
+LEGACY_COOKIE = "saanssafe_session"
 
 
 def get_auth_service(request: Request) -> AuthService:
@@ -36,9 +38,13 @@ Auth = Annotated[AuthService, Depends(get_auth_service)]
 SameOrigin = Depends(same_origin)
 
 
+def _session_token(request: Request) -> str | None:
+    return request.cookies.get(COOKIE) or request.cookies.get(LEGACY_COOKIE)
+
+
 async def optional_user(request: Request, auth: Auth) -> User | None:
     """The signed-in user, or None for a guest."""
-    token = request.cookies.get(COOKIE)
+    token = _session_token(request)
     return await auth.user_for(token) if token else None
 
 
@@ -107,12 +113,13 @@ async def login(request: Request, response: Response, body: LoginRequest, auth: 
 @router.post("/logout", status_code=204, dependencies=[SameOrigin])
 async def logout(request: Request, response: Response, auth: Auth) -> Response:
     """End the current session and clear its cookie."""
-    token = request.cookies.get(COOKIE)
+    token = _session_token(request)
     if token:
         await auth.end_session(token)
-    response.delete_cookie(
-        COOKIE, path="/api", httponly=True, secure=request.app.state.cookie_secure, samesite="strict"
-    )
+    for name in (COOKIE, LEGACY_COOKIE):
+        response.delete_cookie(
+            name, path="/api", httponly=True, secure=request.app.state.cookie_secure, samesite="strict"
+        )
     response.status_code = 204
     return response
 

@@ -4,6 +4,7 @@ import { ErrorNote } from "../components/ErrorNote";
 import { ViewPanel } from "../components/ViewPanel";
 import { AMBULANCE, EMERGENCY, basicHandoff } from "../lib/emergency";
 import { DEFAULT_PLACE, parsePlace, placeKey } from "../lib/place";
+import { STORAGE_KEYS, migrateLegacyStorage } from "../lib/storage";
 import { VIEWS, isViewId, viewFor, viewInfo } from "../lib/views";
 import { AIR } from "./fixtures";
 
@@ -81,5 +82,18 @@ describe("ViewPanel and ErrorNote", () => {
   it("announces errors", () => {
     render(<ErrorNote>Could not load the air.</ErrorNote>);
     expect(screen.getByRole("alert")).toHaveTextContent("Could not load the air.");
+  });
+});
+
+describe("migrateLegacyStorage", () => {
+  it("moves values saved under the old name without overwriting newer ones", () => {
+    window.localStorage.setItem("saanssafe.place", '{"name":"Pune","latitude":18.52,"longitude":73.86}');
+    window.localStorage.setItem("saanssafe.theme", "light");
+    window.localStorage.setItem(STORAGE_KEYS.theme, "dark");
+    migrateLegacyStorage();
+    expect(window.localStorage.getItem(STORAGE_KEYS.place)).toContain("Pune");
+    expect(window.localStorage.getItem(STORAGE_KEYS.theme)).toBe("dark");
+    expect(window.localStorage.getItem("saanssafe.place")).toBeNull();
+    expect(window.localStorage.getItem("saanssafe.theme")).toBeNull();
   });
 });

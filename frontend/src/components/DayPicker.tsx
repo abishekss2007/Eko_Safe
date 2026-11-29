@@ -5,7 +5,7 @@ import { fetchDay, fetchHistory } from "../lib/api";
 import { dayLabel, fmt, hourLabel } from "../lib/format";
 import { bandStyle } from "../lib/naqi";
 import type { AirReport, DaySummary, HourPoint, Place } from "../types";
-import { DayCard } from "./HistoryPanel";
+import { DayCard } from "./history/DayCard";
 import { ErrorNote } from "./ErrorNote";
 
 /** How far back the calendar goes; matches the server's 90 days of hourly history. */
