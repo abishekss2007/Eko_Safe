@@ -8,12 +8,12 @@
 Live air alerts, low-emission routines, indoor air hacks and greener choices, tailored to your place and lifestyle, with the impact of every choice explained.
 
 **[Open the live app → ekosafe.vercel.app](https://ekosafe.vercel.app)** &nbsp;·&nbsp;
-**[Download the Android app](https://github.com/abishekss2007/Eko/releases/latest/download/ekosafe.apk)** &nbsp;·&nbsp;
+**[Download the Android app](https://github.com/abishekss2007/Eko_Safe/releases/latest/download/ekosafe.apk)** &nbsp;·&nbsp;
 [Try the 60-second demo](https://ekosafe.vercel.app/app?demo=1)
 
 [![Live app](https://img.shields.io/badge/live-ekosafe.vercel.app-7c3aed)](https://ekosafe.vercel.app)
-[![CI](https://github.com/abishekss2007/Eko/actions/workflows/ci.yml/badge.svg)](https://github.com/abishekss2007/Eko/actions/workflows/ci.yml)
-[![Android app](https://github.com/abishekss2007/Eko/actions/workflows/android.yml/badge.svg)](https://github.com/abishekss2007/Eko/actions/workflows/android.yml)
+[![CI](https://github.com/abishekss2007/Eko_Safe/actions/workflows/ci.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/ci.yml)
+[![Android app](https://github.com/abishekss2007/Eko_Safe/actions/workflows/android.yml/badge.svg)](https://github.com/abishekss2007/Eko_Safe/actions/workflows/android.yml)
 ![Backend tests](https://img.shields.io/badge/backend%20tests-220%20passing-2ea44f)
 ![Coverage](https://img.shields.io/badge/coverage-96%25-2ea44f)
 ![Frontend tests](https://img.shields.io/badge/frontend%20tests-80%20passing-2ea44f)
@@ -54,7 +54,7 @@ EkoSafe is one product on two surfaces:
 
 | | **Web app** | **Mobile app** |
 |---|---|---|
-| Where | [ekosafe.vercel.app](https://ekosafe.vercel.app) on any browser | Android APK ([download](https://github.com/abishekss2007/Eko/releases/latest/download/ekosafe.apk)), or install the web app from the browser (PWA) on Android and iPhone |
+| Where | [ekosafe.vercel.app](https://ekosafe.vercel.app) on any browser | Android APK ([download](https://github.com/abishekss2007/Eko_Safe/releases/latest/download/ekosafe.apk)), or install the web app from the browser (PWA) on Android and iPhone |
 | Layout | Floating glass sidebar, two-column pages for laptops and desktops | Phone-first night-sky design, curved bottom tab bar with a round **Ask AI** button |
 | Works offline | Service worker keeps the app shell and the last air reading | Same, plus an offline page that can still call 108 and 112 |
 | Accounts | Guest mode, or a free account to save the family and join communities | Same account, same data |
@@ -404,7 +404,7 @@ Every variable is documented in [`.env.example`](.env.example). The important on
 | Frontend | **Vercel**, project root `frontend/` | `frontend/vercel.json` builds Vite, serves every route from `index.html`, sets security headers and proxies `/api/*` to Render. Deploys on every push to `main`. |
 | Backend | **Render**, free Docker service in Singapore | `render.yaml` blueprint; set `DATABASE_URL` and `GEMINI_API_KEY` as secrets. Deploys on every push to `main`. |
 | Database | **Supabase** Postgres (ap-southeast-1) | Tables are created on start; the backend connects as its own table-owner role through the session pooler. |
-| Android app | **GitHub Actions** → [latest release](https://github.com/abishekss2007/Eko/releases/latest) | The *Android app* workflow builds the Capacitor APK and publishes `ekosafe.apk`. To point it at another server, run the workflow by hand with that address. See [mobile/README.md](mobile/README.md). |
+| Android app | **GitHub Actions** → [latest release](https://github.com/abishekss2007/Eko_Safe/releases/latest) | The *Android app* workflow builds the Capacitor APK and publishes `ekosafe.apk`. To point it at another server, run the workflow by hand with that address. See [mobile/README.md](mobile/README.md). |
 
 Free Render instances sleep after 15 idle minutes, so the first request after a quiet spell takes about a minute.
 

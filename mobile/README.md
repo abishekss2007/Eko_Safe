@@ -10,7 +10,7 @@ screen*). On iPhone use Safari → Share → *Add to Home Screen*. Both need the
 ## Download the app
 
 The latest app for the live site is always at
-**https://github.com/abishekss2007/Eko/releases/latest/download/ekosafe.apk**. Open that link on the phone and
+**https://github.com/abishekss2007/Eko_Safe/releases/latest/download/ekosafe.apk**. Open that link on the phone and
 allow "Install unknown apps" once. Every change to `mobile/` on `main` rebuilds and republishes it.
 
 ## Get an APK for another server, without Android Studio
