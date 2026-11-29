@@ -472,7 +472,7 @@ All constants live in [`backend/app/data/assumptions.json`](backend/app/data/ass
 
 <div align="center">
 
-Built by **ABISHEK** ([@abishekss2007](https://github.com/abishekss2007)).
+Built by **ABISHEK** ([@abishekss2007](https://github.com/abishekss2007)) · Source: [abishekss2007/Eko_Safe](https://github.com/abishekss2007/Eko_Safe)
 
 *EkoSafe gives general air-quality guidance, not medical advice. In an emergency call 108 or 112.*
 
