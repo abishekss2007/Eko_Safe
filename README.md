@@ -11,6 +11,7 @@ Live air alerts, low-emission routines, indoor air hacks and greener choices, ta
 **[Download the Android app](https://github.com/abishekss2007/Eko/releases/latest/download/ekosafe.apk)** &nbsp;·&nbsp;
 [Try the 60-second demo](https://ekosafe.vercel.app/app?demo=1)
 
+[![Live app](https://img.shields.io/badge/live-ekosafe.vercel.app-7c3aed)](https://ekosafe.vercel.app)
 [![CI](https://github.com/abishekss2007/Eko/actions/workflows/ci.yml/badge.svg)](https://github.com/abishekss2007/Eko/actions/workflows/ci.yml)
 [![Android app](https://github.com/abishekss2007/Eko/actions/workflows/android.yml/badge.svg)](https://github.com/abishekss2007/Eko/actions/workflows/android.yml)
 ![Backend tests](https://img.shields.io/badge/backend%20tests-220%20passing-2ea44f)
