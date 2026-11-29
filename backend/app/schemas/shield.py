@@ -16,6 +16,8 @@ MEMBER_ID_PATTERN = r"^Member_[1-9][0-9]?$"
 
 
 class MemberInput(BaseModel):
+    """One family member as sent to the AI: a code, age group and conditions, never a name."""
+
     model_config = ConfigDict(extra="forbid")  # a stray "name" or "phone" field is rejected
 
     member_id: str = Field(pattern=MEMBER_ID_PATTERN, description="Tokenized id, never a name.")
@@ -46,6 +48,8 @@ class DemoShieldRequest(BaseModel):
 
 
 class ShieldRequest(DemoShieldRequest):
+    """Family Health Shield request for the caller's own family."""
+
     members: list[MemberInput] = Field(min_length=1, max_length=10)
 
     @field_validator("members")
@@ -66,6 +70,8 @@ class MemberRisk(BaseModel):
 
 
 class HouseholdRisk(BaseModel):
+    """Risk for every member and whether to alert the family."""
+
     members: list[MemberRisk]
     highest_level: RiskLevel
     should_alert: bool
@@ -76,6 +82,8 @@ class HouseholdRisk(BaseModel):
 
 
 class MemberShieldText(BaseModel):
+    """Personal advice and notification text for one member."""
+
     member_id: str = Field(description="Tokenized ID from input, e.g. Member_1")
     impact_reasoning: str = Field(
         description="1 sentence linking the exact PM2.5 and temperature/inversion values "
@@ -91,6 +99,8 @@ class MemberShieldText(BaseModel):
 
 
 class ShieldNarrative(BaseModel):
+    """Gemini's advice for the family, checked against verified numbers."""
+
     climate_smog_summary: str = Field(
         description="2 sentences explaining current AQI and the weather/inversion trapping effect"
     )
@@ -102,6 +112,8 @@ class ShieldNarrative(BaseModel):
 
 
 class ShieldResponse(BaseModel):
+    """Family risk, advice, red-flag symptoms and emergency numbers."""
+
     air: AirReport
     risk: HouseholdRisk
     narrative: ShieldNarrative

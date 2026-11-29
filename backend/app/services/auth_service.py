@@ -24,6 +24,8 @@ def _token_hash(token: str) -> str:
 
 
 class AuthService:
+    """Accounts and sessions: scrypt password hashes and hashed session tokens."""
+
     def __init__(self, db: Database, session_days: int, *, hash_concurrency: int = 2) -> None:
         self._db = db
         self._ttl = session_days * 24 * 60 * 60
@@ -41,6 +43,7 @@ class AuthService:
             return await asyncio.to_thread(verify_password, password, stored)
 
     def close(self) -> None:
+        """Close the database."""
         self._db.close()
 
     async def transact[T](self, fn: Callable[[Connection], T]) -> T:
@@ -48,6 +51,7 @@ class AuthService:
         return await self._db.run(fn)
 
     async def signup(self, name: str, email: str, password: str) -> User:
+        """Create an account; raises ValueError if the email is taken."""
         hashed = await self._hash(password)
 
         def insert(db: Connection) -> User:
@@ -78,6 +82,7 @@ class AuthService:
         return await self.transact(upsert)
 
     async def authenticate(self, email: str, password: str) -> User | None:
+        """Return the user if the password matches, else None."""
         row = await self.transact(
             lambda db: db.execute(
                 "SELECT id, name, email, password_hash FROM users WHERE email = ?", (email,)
@@ -88,6 +93,7 @@ class AuthService:
         return User(id=row[0], name=row[1], email=row[2]) if row and ok else None
 
     async def create_session(self, user: User) -> str:
+        """Start a session and return its raw token (only its hash is stored)."""
         token = secrets.token_urlsafe(32)
         now = int(time.time())
 
@@ -102,6 +108,7 @@ class AuthService:
         return token
 
     async def user_for(self, token: str) -> User | None:
+        """Return the user for a live session token, else None."""
         row = await self.transact(
             lambda db: db.execute(
                 "SELECT u.id, u.name, u.email FROM sessions s JOIN users u ON u.id = s.user_id "
@@ -112,8 +119,10 @@ class AuthService:
         return User(id=row[0], name=row[1], email=row[2]) if row else None
 
     async def end_session(self, token: str) -> None:
+        """Delete a session."""
         await self.transact(lambda db: db.execute("DELETE FROM sessions WHERE token_hash = ?", (_token_hash(token),)))
 
     @property
     def session_seconds(self) -> int:
+        """Session lifetime in seconds, for the cookie's max-age."""
         return self._ttl

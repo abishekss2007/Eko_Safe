@@ -26,6 +26,7 @@ def pm_at(forecast: list[HourlyPoint], departure: str, fallback: float) -> float
 
 
 def option(mode: Mode, distance_km: float, pm: float, departure: str, duration_min: int | None = None) -> ModeOption:
+    """Estimate trip time, inhaled PM2.5 dose and CO2 for one mode at one departure time."""
     f = get_assumptions().commute.modes[mode]
     minutes = duration_min or max(1, round(distance_km / f.speed_kmh * 60))
     return ModeOption(
@@ -40,6 +41,7 @@ def option(mode: Mode, distance_km: float, pm: float, departure: str, duration_m
 
 
 def factors() -> CommuteFactors:
+    """Return the commute formulas, sources and per-mode factors shown in the UI."""
     rules = get_assumptions().commute
     return CommuteFactors(
         formula_dose=DOSE_FORMULA,

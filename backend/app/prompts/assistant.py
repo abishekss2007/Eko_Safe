@@ -68,12 +68,14 @@ def _dump(data: Any) -> str:
 
 
 def routine_prompts(verified: dict[str, Any], language: str) -> tuple[str, str]:
+    """Return the (system, user) prompts that explain a lifestyle routine."""
     return _system(language), ROUTINE_PROMPT.format(verified_json=_dump(verified))
 
 
 def assistant_prompts(
     verified: dict[str, Any], user_input: dict[str, Any], topic: str, language: str
 ) -> tuple[str, str]:
+    """Return the (system, user) prompts for one assistant chat turn."""
     prompt = ASSISTANT_PROMPT.format(
         language=LANGUAGE_NAMES.get(language, "English"),
         topic=topic,
@@ -84,4 +86,5 @@ def assistant_prompts(
 
 
 def bulletin_prompts(verified: dict[str, Any], language: str) -> tuple[str, str]:
+    """Return the (system, user) prompts for a community's daily bulletin."""
     return _system(language), BULLETIN_PROMPT.format(verified_json=_dump(verified))

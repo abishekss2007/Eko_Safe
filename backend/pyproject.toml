@@ -7,13 +7,27 @@ requires-python = ">=3.12"
 [tool.ruff]
 line-length = 120
 target-version = "py312"
+extend-exclude = [".mypy_cache"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF", "N", "ASYNC", "PL"]
-ignore = ["PLR2004", "PLR0913"]
+select = [
+    "E", "F", "W", "I", "B", "UP", "S", "BLE", "SIM", "RUF", "N", "ASYNC", "PL",
+    "D", "C90", "ARG", "DTZ", "PERF", "RET", "PIE", "PTH", "T20", "ERA", "FURB", "G", "LOG", "PGH", "FLY", "A", "ISC",
+]
+# D105/D107: dunder methods and __init__ are covered by the class docstring.
+ignore = ["PLR2004", "PLR0913", "D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "PLR2004", "S106"]
+# Tests: plain asserts, sample secrets, fixed local clocks and fakes with unused parameters; names say enough.
+"tests/**" = ["S101", "PLR2004", "S106", "D", "DTZ001", "ARG001", "ARG002"]
+# slowapi needs `request` in every rate-limited route even when the handler does not read it.
+"app/routers/**" = ["ARG001"]
 "app/services/gemini_service.py" = ["PLC0415"]
 
 [tool.mypy]

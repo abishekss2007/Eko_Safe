@@ -94,6 +94,7 @@ def verified_payload(air: AirReport, risk: HouseholdRisk, members: list[MemberIn
 
 
 def emergency_numbers() -> dict[str, str]:
+    """Return the emergency numbers shown in SOS."""
     numbers = get_assumptions().emergency_numbers
     return {"ambulance": numbers.ambulance, "national_emergency": numbers.national_emergency}
 
@@ -205,11 +206,14 @@ def member_check(member_ids: list[str]) -> Callable[[ShieldNarrative], str | Non
 
 
 class ShieldService:
+    """Family Health Shield: per-member risk and grounded advice."""
+
     def __init__(self, air: AirService, narrator: Narrator) -> None:
         self._air = air
         self._narrator = narrator
 
     async def assess(self, request: ShieldRequest) -> ShieldResponse:
+        """Assess the family's risk and explain it."""
         air = await self._air.report(request.latitude, request.longitude, simulate=request.simulate)
         risk = assess_household(request.members, air.naqi.category, air.inversion.detected)
         verified = verified_payload(air, risk, request.members)

@@ -67,6 +67,7 @@ class Recent:
     air: dict[Pollutant, list[float | None]]
 
     def today(self, utc_now: datetime) -> date:
+        """Return today's date at this place."""
         return (utc_now + timedelta(seconds=self.offset_s)).date()
 
 
@@ -209,6 +210,7 @@ class HistoryService:
         self._archive_loads: dict[tuple[float, float], asyncio.Task[None]] = {}
 
     async def report(self, latitude: float, longitude: float, days: int) -> HistoryReport:
+        """Build the history report for a place over the last `days` days."""
         lat, lon = round(latitude, 2), round(longitude, 2)
         days = max(1, min(days, MAX_DAYS))
         weather, air = await self._recent_payloads(lat, lon)
@@ -216,6 +218,7 @@ class HistoryService:
         return build_history(weather, air, archive, self._clock(), days, archive_pending=pending)
 
     async def day(self, latitude: float, longitude: float, day: date) -> DayDetail | None:
+        """Return the hourly detail for one past day, or None if out of range."""
         lat, lon = round(latitude, 2), round(longitude, 2)
         weather, air = await self._recent_payloads(lat, lon)
         return build_day(weather, air, self._clock(), day)

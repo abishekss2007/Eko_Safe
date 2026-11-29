@@ -117,25 +117,33 @@ ALTER TABLE community_pledges ENABLE ROW LEVEL SECURITY;
 
 
 class Cursor(Protocol):
-    def fetchone(self) -> Any: ...
+    """The part of a DB-API cursor the services use."""
 
-    def fetchall(self) -> list[Any]: ...
+    def fetchone(self) -> Any:
+        """Return the next row, or None."""
+
+    def fetchall(self) -> list[Any]:
+        """Return all remaining rows."""
 
 
 class Connection(Protocol):
     """The part of a DB-API connection the services use."""
 
-    def execute(self, sql: str, params: Sequence[Any] = ()) -> Cursor: ...
+    def execute(self, sql: str, params: Sequence[Any] = ()) -> Cursor:
+        """Run one statement with ? placeholders."""
 
 
 class Database(Protocol):
+    """A database that runs functions inside a transaction off the event loop."""
+
     engine: str
 
     async def run[T](self, fn: Callable[[Connection], T]) -> T:
         """Run `fn` in one transaction, off the event loop."""
         ...
 
-    def close(self) -> None: ...
+    def close(self) -> None:
+        """Release every connection."""
 
 
 class SQLiteDatabase:
@@ -162,10 +170,12 @@ class SQLiteDatabase:
         return result
 
     async def run[T](self, fn: Callable[[Connection], T]) -> T:
+        """Run fn in one serialized transaction on a worker thread."""
         async with self._lock:
             return await asyncio.to_thread(self._transaction, fn)
 
     def close(self) -> None:
+        """Close the connection."""
         self._db.close()
 
 
@@ -210,9 +220,11 @@ class PostgresDatabase:
             return fn(_PostgresConnection(conn))
 
     async def run[T](self, fn: Callable[[Connection], T]) -> T:
+        """Run fn in one pooled transaction on a worker thread."""
         return await asyncio.to_thread(self._transaction, fn)
 
     def close(self) -> None:
+        """Close the pool."""
         self._pool.close()
 
 

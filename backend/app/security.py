@@ -51,6 +51,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     """Adds CSP and hardening headers to every response."""
 
     async def dispatch(self, request: Request, call_next: CallNext) -> Response:
+        """Add security headers to every response."""
         response = await call_next(request)
         is_docs = request.url.path.startswith(("/docs", "/redoc"))
         response.headers["Content-Security-Policy"] = DOCS_CSP if is_docs else CSP
@@ -72,6 +73,7 @@ class BodySizeLimitMiddleware(BaseHTTPMiddleware):
         self._overrides = overrides or {}
 
     async def dispatch(self, request: Request, call_next: CallNext) -> Response:
+        """Reject request bodies larger than the configured limit."""
         limit = self._overrides.get(request.url.path, self._max)
         length = request.headers.get("content-length")
         if length is not None and (not length.isdigit() or int(length) > limit):
@@ -87,6 +89,7 @@ class RelayMiddleware(BaseHTTPMiddleware):
     """Binds each API request to its relay state and asks the browser for slow, optional data."""
 
     async def dispatch(self, request: Request, call_next: CallNext) -> Response:
+        """Bind the browser relay context to this request."""
         if not request.url.path.startswith("/api/"):
             return await call_next(request)
         relay_id = request.headers.get(relay.ID_HEADER)

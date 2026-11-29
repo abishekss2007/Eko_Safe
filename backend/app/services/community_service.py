@@ -41,6 +41,7 @@ class CommunityError(ValueError):
 
 
 def new_code() -> str:
+    """Return a random, unambiguous invite code."""
     return "".join(secrets.choice(CODE_ALPHABET) for _ in range(CODE_LENGTH))
 
 
@@ -57,6 +58,7 @@ def co2_per_pledge() -> dict[str, float]:
 
 
 def rules_bulletin(air: AirReport, plan: DailyPlan, collective: Collective) -> BulletinNarrative:
+    """Write a community bulletin from the engines alone when Gemini is unavailable."""
     if plan.stance == "normal":
         headline = f"{air.naqi.category} air today (NAQI {air.naqi.value}): a good day to be outside together."
     else:
@@ -98,12 +100,16 @@ _SELECT = (
 
 
 class CommunityService:
+    """Community circles: membership, pledges, shared alerts and AI bulletins."""
+
     def __init__(self, auth: AuthService, air: AirService, narrator: Narrator) -> None:
         self._auth = auth
         self._air = air
         self._narrator = narrator
 
     async def mine(self, user_id: int) -> list[CommunitySummary]:
+        """List the communities a user belongs to."""
+
         def read(db: Connection) -> list[CommunitySummary]:
             rows = db.execute(_SELECT + "ORDER BY m.joined_at", (user_id,)).fetchall()
             return [_summary(r, user_id) for r in rows]
@@ -111,6 +117,7 @@ class CommunityService:
         return await self._auth.transact(read)
 
     async def create(self, user_id: int, body: CommunityCreate) -> CommunitySummary:
+        """Start a community and join it as its creator."""
         limit = get_assumptions().community.max_communities_per_user
 
         def write(db: Connection) -> CommunitySummary:
@@ -136,6 +143,7 @@ class CommunityService:
         return await self._auth.transact(write)
 
     async def join(self, user_id: int, code: str) -> CommunitySummary:
+        """Join a community by invite code."""
         limit = get_assumptions().community.max_communities_per_user
 
         def write(db: Connection) -> CommunitySummary:
@@ -158,6 +166,8 @@ class CommunityService:
         return await self._auth.transact(write)
 
     async def leave(self, user_id: int, community_id: int) -> None:
+        """Leave a community; it is deleted when the last member leaves."""
+
         def write(db: Connection) -> None:
             db.execute("DELETE FROM community_members WHERE community_id = ? AND user_id = ?", (community_id, user_id))
             db.execute("DELETE FROM community_pledges WHERE community_id = ? AND user_id = ?", (community_id, user_id))
@@ -180,6 +190,7 @@ class CommunityService:
         return found
 
     async def pledge(self, user_id: int, community_id: int, action_id: str, day: date, done: bool) -> None:
+        """Mark or clear a member's pledge for a day."""
         if action_id not in {a.id for a in get_assumptions().community.actions}:
             raise CommunityError("Unknown action.")
         await self._require(user_id, community_id)
@@ -201,6 +212,7 @@ class CommunityService:
         await self._auth.transact(write)
 
     async def detail(self, user_id: int, community_id: int, language: str, simulate: bool) -> CommunityDetail:
+        """Build a community's page: shared alert, plan, bulletin and tallies."""
         community = await self._require(user_id, community_id)
         air = await self._air.report(community.latitude, community.longitude, simulate=simulate)
         plan = daily_plan(air, None)

@@ -202,6 +202,7 @@ def _sustainable(life: Lifestyle) -> list[Suggestion]:
 
 
 def lifestyle_routine(air: AirReport, life: Lifestyle) -> RoutinePlan:
+    """Build today's low-emission routine for a family's lifestyle, most useful suggestions first."""
     stance = daily_plan(air, None).stance
     suggestions = [
         s

@@ -53,6 +53,16 @@ async def test_health_reports_ai_status() -> None:
     assert response.json() == {"status": "ok", "ai_enabled": False, "ai": {"enabled": False}}
 
 
+async def test_health_lists_the_model_chain_when_ai_is_on() -> None:
+    async with api_client(model=FakeModel(grounded_reply)) as client:
+        response = await client.get("/api/health")
+    ai = response.json()["ai"]
+    assert response.json()["ai_enabled"] is True
+    assert ai["models"] == ["fake-model"]
+    assert ai["last_rejected"] is None
+    assert "key" not in json.dumps(ai).lower()
+
+
 async def test_security_headers_present() -> None:
     async with api_client() as client:
         response = await client.get("/api/health")

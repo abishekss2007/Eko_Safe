@@ -26,10 +26,14 @@ class _Located(BaseModel):
 
 
 class PlanRequest(_Located):
+    """Request for today's family plan."""
+
     members: list[MemberInput] = Field(default_factory=list, max_length=10)
 
 
 class PlanAction(BaseModel):
+    """One step of the daily plan."""
+
     id: str
     text: str
 
@@ -46,11 +50,15 @@ class DailyPlan(BaseModel):
 
 
 class PlanNarrative(BaseModel):
+    """Gemini's wording of today's plan."""
+
     headline: str = Field(description="One short sentence telling the family what to do today")
     steps: list[str] = Field(description="3-5 short, specific actions in priority order")
 
 
 class PlanResponse(BaseModel):
+    """Today's plan with the air report and its explanation."""
+
     air: AirReport
     plan: DailyPlan
     narrative: PlanNarrative
@@ -61,6 +69,8 @@ class PlanResponse(BaseModel):
 
 
 class Room(BaseModel):
+    """Room dimensions in metres."""
+
     model_config = ConfigDict(extra="forbid")
 
     length_m: float = Field(gt=0, le=30)
@@ -69,6 +79,8 @@ class Room(BaseModel):
 
 
 class IndoorRequest(_Located):
+    """A room and household habits to assess indoor air."""
+
     room: Room
     cooking_fuel: Literal["lpg", "induction", "solid_fuel"]
     ventilation: Literal["windows_open_daytime", "mostly_closed", "exhaust_fan"]
@@ -80,6 +92,8 @@ class IndoorRequest(_Located):
 
 
 class RankedFix(BaseModel):
+    """An indoor fix ranked for this home, with the reason it applies."""
+
     id: str
     title: str
     cost_tier: CostTier
@@ -88,6 +102,8 @@ class RankedFix(BaseModel):
 
 
 class IndoorAssessment(BaseModel):
+    """Purifier sizing and ranked fixes for one room."""
+
     room_volume_m3: float
     target_ach: float
     required_cadr_m3h: float
@@ -100,12 +116,16 @@ class IndoorAssessment(BaseModel):
 
 
 class ActionNarrative(BaseModel):
+    """Gemini's explanation of an indoor or commute result."""
+
     summary: str = Field(description="2 sentences: the main indoor or commute finding with its exact numbers")
     impact_reasoning: str = Field(description="1 sentence linking the verified numbers to the family's exposure")
     explanations: list[str] = Field(description="One short sentence per ranked item, same order as given")
 
 
 class IndoorResponse(BaseModel):
+    """Indoor assessment with the air report and its explanation."""
+
     air: AirReport
     assessment: IndoorAssessment
     narrative: ActionNarrative
@@ -118,6 +138,8 @@ _HHMM = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
 class CommuteRequest(_Located):
+    """A trip to compare across modes and departure times."""
+
     distance_km: float = Field(gt=0, le=100)
     current_mode: Mode
     departure: str = Field(description="HH:MM local time", pattern=_HHMM.pattern)
@@ -126,6 +148,8 @@ class CommuteRequest(_Located):
 
 
 class ModeOption(BaseModel):
+    """One way to make the trip, with dose, time and CO2."""
+
     mode: Mode
     label: str
     departure: str
@@ -136,6 +160,8 @@ class ModeOption(BaseModel):
 
 
 class CommuteFactors(BaseModel):
+    """Formulas, sources and factors behind the commute numbers."""
+
     formula_dose: str
     formula_co2: str
     sources: list[str]
@@ -143,6 +169,8 @@ class CommuteFactors(BaseModel):
 
 
 class CommutePlan(BaseModel):
+    """The current trip, the recommended one and every option compared."""
+
     baseline: ModeOption
     recommended: ModeOption
     options: list[ModeOption]
@@ -154,6 +182,8 @@ class CommutePlan(BaseModel):
 
 
 class CommuteResponse(BaseModel):
+    """Commute plan with the air report and its explanation."""
+
     air: AirReport
     plan: CommutePlan
     narrative: ActionNarrative
@@ -164,6 +194,8 @@ class CommuteResponse(BaseModel):
 
 
 class CivicRequest(_Located):
+    """Request to draft a note to neighbours or the ward office."""
+
     kind: Literal["rwa_advisory", "burning_report"]
     locality: str = Field(default="", max_length=60)
     observation: str = Field(default="", max_length=300)
@@ -175,11 +207,15 @@ class CivicRequest(_Located):
 
 
 class CivicDraft(BaseModel):
+    """A drafted civic note."""
+
     subject: str = Field(description="Email/letter subject line under 90 characters")
     body: str = Field(description="Polite, structured note of 120-200 words with the verified numbers")
 
 
 class CivicResponse(BaseModel):
+    """A civic draft with the air report it quotes."""
+
     air: AirReport
     draft: CivicDraft
     narrative_source: NarrativeSource

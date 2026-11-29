@@ -22,6 +22,7 @@ def normalize_digits(text: str) -> str:
 
 
 def extract_numbers(text: str) -> list[float]:
+    """Return every number in the text, with Indian digits normalized."""
     cleaned = _NAMED_TOKENS.sub(" ", normalize_digits(text))
     return [float(n) for n in _NUMBER.findall(cleaned)]
 

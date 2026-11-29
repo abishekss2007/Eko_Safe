@@ -102,8 +102,11 @@ def build_report(air: Json, weather: Json, utc_now: datetime, *, simulated: bool
 
 
 def simulated_payloads(latitude: float, longitude: float, utc_now: datetime) -> tuple[Json, Json]:
-    """A fixed severe-smog scenario in Indian Standard Time: 24h at the peak, then a
-    cleaner afternoon so the outdoor-window finder has something to find."""
+    """Build a fixed severe-smog scenario in Indian Standard Time.
+
+    The air stays at its peak for 24 hours, then clears in the afternoon so the outdoor-window finder has
+    something to find.
+    """
     sim = get_assumptions().simulation
     now = _local_now(utc_now, IST_OFFSET_S).replace(minute=0, second=0, microsecond=0)
     times = [now + timedelta(hours=h) for h in range(-TRAILING_HOURS + 1, TRAILING_HOURS + 1)]

@@ -55,6 +55,7 @@ FOLLOW_UPS = {
 
 
 def classify(message: str) -> str:
+    """Return the topic a question is about, or 'general'."""
     return next((name for name, pattern in TOPICS if pattern.search(message)), "general")
 
 
@@ -68,6 +69,7 @@ def _suggestion_text(s: Suggestion) -> str:
 
 
 def rules_routine(air: AirReport, routine: RoutinePlan) -> RoutineNarrative:
+    """Explain a routine from the engines alone when Gemini is unavailable."""
     if not routine.suggestions:
         headline = f"{air.naqi.category} air today (NAQI {air.naqi.value}): keep your usual routine."
     else:
@@ -142,11 +144,14 @@ def catalogue() -> dict[str, Any]:
 
 
 class AssistantService:
+    """Lifestyle routines and the Ask EkoSafe AI chat."""
+
     def __init__(self, air: AirService, narrator: Narrator) -> None:
         self._air = air
         self._narrator = narrator
 
     async def routine(self, req: RoutineRequest) -> RoutineResponse:
+        """Build a routine for the request and explain it."""
         air = await self._air.report(req.latitude, req.longitude, simulate=req.simulate)
         routine = lifestyle_routine(air, req.lifestyle)
         verified = {"air": air_facts(air), "lifestyle": req.lifestyle.model_dump(), "routine": routine.model_dump()}
@@ -167,6 +172,7 @@ class AssistantService:
         )
 
     async def ask(self, req: AssistantRequest) -> AssistantResponse:
+        """Answer one chat question with grounded, place-specific advice."""
         air = await self._air.report(req.latitude, req.longitude, simulate=req.simulate)
         risk = assess_household(req.members, air.naqi.category, air.inversion.detected) if req.members else None
         plan = daily_plan(air, risk)

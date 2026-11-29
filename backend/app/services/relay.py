@@ -41,6 +41,7 @@ _ID_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234
 
 
 def valid_id(relay_id: str | None) -> bool:
+    """True if the relay id has a valid length and alphabet."""
     return relay_id is not None and 16 <= len(relay_id) <= 64 and set(relay_id) <= _ID_CHARS
 
 
@@ -52,18 +53,23 @@ def _provider(url: str) -> str:
 
 @dataclass(frozen=True)
 class ProviderRequest:
+    """A provider URL with sorted query parameters, usable as a cache key."""
+
     url: str
     params: tuple[tuple[str, str], ...]
 
     @classmethod
     def of(cls, url: str, params: Params) -> "ProviderRequest":
+        """Build a request from a URL and its parameters."""
         return cls(url, tuple(sorted((key, str(value)) for key, value in params.items())))
 
     @property
     def key(self) -> str:
+        """The request as a canonical URL string."""
         return f"{self.url}?{urlencode(self.params)}"
 
     def to_json(self) -> Json:
+        """The request as JSON for the browser to fetch."""
         return {"url": self.url, "params": dict(self.params)}
 
 
@@ -105,13 +111,16 @@ class RelayHub:
 
     # --- providers that refuse this server -------------------------------------------------
     def block(self, url: str) -> None:
+        """Stop calling a provider directly for the backoff period."""
         self._blocked_until[_provider(url)] = self._clock() + self._backoff
 
     def blocked(self, url: str) -> bool:
+        """True while a provider is in backoff."""
         return self._blocked_until.get(_provider(url), 0.0) > self._clock()
 
     # --- relayed payloads --------------------------------------------------------------------
     def get(self, relay_id: str) -> dict[str, Json] | None:
+        """Return the payloads stored for a relay id, if still fresh."""
         item = self._store.get(relay_id)
         if item is None or item[0] <= self._clock():
             self._store.pop(relay_id, None)
@@ -138,6 +147,7 @@ class RelayHub:
         return rid
 
     def context_for(self, relay_id: str | None) -> RelayContext:
+        """Return the relay context for a request."""
         if relay_id is None:
             return RelayContext()
         return RelayContext(provided=self.get(relay_id) or {})
@@ -154,13 +164,16 @@ def bind(hub: RelayHub, context: RelayContext) -> None:
 
 
 def current() -> RelayContext | None:
+    """The relay context of the current request, if any."""
     return _context.get()
 
 
 def hub() -> RelayHub | None:
+    """The process-wide relay hub, if installed."""
     return _hub.get()
 
 
 def is_active() -> bool:
+    """True when the current request can use the browser relay."""
     ctx = _context.get()
     return ctx is not None and ctx.active

@@ -36,6 +36,7 @@ def collect_texts(value: Any) -> list[str]:
 
 
 def grounding_problem(output: BaseModel, verified: Any) -> str | None:
+    """Describe numbers in the output that are not in the verified data, or None."""
     texts = collect_texts(output)
     bad = ungrounded_numbers(texts, allowed_numbers(verified))
     if bad:
@@ -54,6 +55,8 @@ numbers that appear in <verified_data>, and leave a number out rather than guess
 
 
 class Narrator:
+    """Gets Gemini output that is grounded in verified numbers, or None to use the rules."""
+
     def __init__(self, model: NarrativeModel | None, settings: Settings) -> None:
         self._model = model
         self._timeout = settings.gemini_total_timeout_s
@@ -65,10 +68,12 @@ class Narrator:
 
     @property
     def enabled(self) -> bool:
+        """True when a model is configured."""
         return self._model is not None
 
     @property
     def model(self) -> NarrativeModel | None:
+        """The configured model, if any."""
         return self._model
 
     async def _generate[T: BaseModel](self, schema: type[T], system: str, prompt: str) -> T | None:

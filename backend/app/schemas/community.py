@@ -15,6 +15,8 @@ CODE_PATTERN = r"^[A-HJ-NP-Z2-9]{8}$"  # no 0/O or 1/I, so codes read out loud s
 
 
 class CommunityCreate(BaseModel):
+    """Details for starting a new community circle."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=2, max_length=60, description="e.g. 'Green Park Block C' or 'Sunrise Apartments'")
@@ -32,6 +34,8 @@ class CommunityCreate(BaseModel):
 
 
 class JoinRequest(BaseModel):
+    """An invite code for joining a community."""
+
     model_config = ConfigDict(extra="forbid")
 
     code: str = Field(min_length=8, max_length=12)
@@ -43,6 +47,8 @@ class JoinRequest(BaseModel):
 
 
 class PledgeRequest(BaseModel):
+    """Mark a pledge done or undone for a day."""
+
     model_config = ConfigDict(extra="forbid")
 
     action_id: str = Field(pattern=r"^[a-z_]{1,40}$")
@@ -59,6 +65,8 @@ class PledgeRequest(BaseModel):
 
 
 class CommunitySummary(BaseModel):
+    """A community as listed for one member."""
+
     id: int
     name: str
     code: str
@@ -70,6 +78,8 @@ class CommunitySummary(BaseModel):
 
 
 class ActionTally(BaseModel):
+    """Pledge counts for one action."""
+
     id: str
     title: str
     today: int = Field(description="Pledges by members today")
@@ -79,6 +89,8 @@ class ActionTally(BaseModel):
 
 
 class Collective(BaseModel):
+    """What the whole community achieved this week."""
+
     members: int
     active_today: int
     pledges_week: int
@@ -86,11 +98,15 @@ class Collective(BaseModel):
 
 
 class BulletinNarrative(BaseModel):
+    """The AI bulletin shared with a community."""
+
     headline: str = Field(description="One sentence for the whole group about today's air and what to do")
     points: list[str] = Field(description="3 short points for the group")
 
 
 class CommunityDetail(BaseModel):
+    """Everything shown on a community's page."""
+
     community: CommunitySummary
     naqi: int
     category: str
@@ -105,5 +121,7 @@ class CommunityDetail(BaseModel):
 
 
 class DetailQuery(BaseModel):
+    """Query options for a community's detail view."""
+
     language: Language = "en"
     simulate: bool = False

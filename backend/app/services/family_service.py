@@ -44,6 +44,8 @@ class FamilyService:
         self._auth = auth
 
     async def get(self, user_id: int) -> Household:
+        """Return the family saved to this account, or an empty one."""
+
         def read(db: Connection) -> str | None:
             row = db.execute("SELECT data FROM households WHERE user_id = ?", (user_id,)).fetchone()
             return row[0] if row else None
@@ -58,6 +60,7 @@ class FamilyService:
             return Household()
 
     async def save(self, user_id: int, household: Household) -> Household:
+        """Save the family to this account and return it."""
         data = json.dumps(household.model_dump(), separators=(",", ":"))
 
         def write(db: Connection) -> None:

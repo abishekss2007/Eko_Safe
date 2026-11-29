@@ -29,9 +29,11 @@ class NarrativeModel(Protocol):
     """Anything that can turn prompts into a validated Pydantic object."""
 
     @property
-    def model_name(self) -> str: ...
+    def model_name(self) -> str:
+        """Name of the model this client uses first."""
 
-    async def generate[T: BaseModel](self, system: str, prompt: str, schema: type[T]) -> T: ...
+    async def generate[T: BaseModel](self, system: str, prompt: str, schema: type[T]) -> T:
+        """Return structured output that validates against schema."""
 
 
 @dataclass
@@ -44,6 +46,7 @@ class GeminiStatus:
     last_error_at: float | None = None
 
     def to_json(self) -> dict[str, Any]:
+        """Return the status as JSON for /api/health."""
         return {
             "last_ok_model": self.last_ok_model,
             "last_ok_at": self.last_ok_at,
@@ -96,6 +99,7 @@ class GeminiNarrativeModel:
 
     @property
     def models(self) -> tuple[str, ...]:
+        """The model chain, tried in order."""
         return self._models
 
     def _config(self, system: str, schema: type[BaseModel], model: str) -> Any:
@@ -138,6 +142,7 @@ class GeminiNarrativeModel:
             return await self._call(model, system, prompt, schema)
 
     async def generate[T: BaseModel](self, system: str, prompt: str, schema: type[T]) -> T:
+        """Try each model in the chain, twice, and return the first valid output."""
         last: BaseException | None = None
         # Two passes: a model that was busy a second ago often answers on the next try.
         for attempt in range(2):

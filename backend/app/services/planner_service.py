@@ -41,6 +41,7 @@ TIER_LABELS = {"zero_rupee": "Rs 0", "under_1000": "under Rs 1,000", "under_5000
 
 
 def window_text(air: AirReport) -> str:
+    """Return the best outdoor window as HH:MM-HH:MM, or 'none today'."""
     w = air.best_window
     return f"{w.start:%H:%M}-{w.end:%H:%M}" if w else "none today"
 
@@ -62,6 +63,8 @@ def air_facts(air: AirReport) -> dict[str, Any]:
 
 
 def length_check(expected: int) -> Callable[[ActionNarrative], str | None]:
+    """Return a check that the explanation count matches the item count."""
+
     def check(n: ActionNarrative) -> str | None:
         return None if len(n.explanations) == expected else "explanations do not match items"
 
@@ -72,6 +75,7 @@ def length_check(expected: int) -> Callable[[ActionNarrative], str | None]:
 
 
 def rules_plan(air: AirReport, plan: DailyPlan) -> PlanNarrative:
+    """Word today's plan from the engines alone."""
     headline = STANCE_HEADLINES[plan.stance].format(category=air.naqi.category, value=air.naqi.value)
     if plan.stay_indoors:
         headline += f", especially {', '.join(plan.stay_indoors)}"
@@ -79,6 +83,7 @@ def rules_plan(air: AirReport, plan: DailyPlan) -> PlanNarrative:
 
 
 def rules_indoor(air: AirReport, a: IndoorAssessment) -> ActionNarrative:
+    """Explain the indoor assessment from the engines alone."""
     if a.current_cadr_m3h == 0:
         sizing = (
             f"This {fmt(a.room_volume_m3)} m3 room needs a purifier delivering about "
@@ -105,6 +110,7 @@ def rules_indoor(air: AirReport, a: IndoorAssessment) -> ActionNarrative:
 
 
 def rules_commute(plan: CommutePlan) -> ActionNarrative:
+    """Explain the commute comparison from the engines alone."""
     b, r = plan.baseline, plan.recommended
     if plan.dose_saved_ug <= 0:
         summary = (
@@ -131,6 +137,7 @@ def rules_commute(plan: CommutePlan) -> ActionNarrative:
 
 
 def rules_civic(req: CivicRequest, air: AirReport) -> CivicDraft:
+    """Draft a civic note from the engines alone."""
     place = req.locality or "our area"
     numbers = (
         f"Today the air quality index (CPCB NAQI) near {place} is {air.naqi.value} ({air.naqi.category}), "
@@ -162,6 +169,8 @@ def rules_civic(req: CivicRequest, air: AirReport) -> CivicDraft:
 
 
 class PlannerService:
+    """Daily plan, indoor air, commute and civic drafting."""
+
     def __init__(self, air: AirService, narrator: Narrator) -> None:
         self._air = air
         self._narrator = narrator
@@ -170,6 +179,7 @@ class PlannerService:
         return await self._air.report(req.latitude, req.longitude, simulate=req.simulate)
 
     async def plan(self, req: PlanRequest) -> PlanResponse:
+        """Return today's plan for the family, explained."""
         air = await self._air_for(req)
         risk = assess_household(req.members, air.naqi.category, air.inversion.detected) if req.members else None
         plan = daily_plan(air, risk)
@@ -191,6 +201,7 @@ class PlannerService:
         )
 
     async def indoor(self, req: IndoorRequest) -> IndoorResponse:
+        """Assess a room's air and rank fixes, explained."""
         air = await self._air_for(req)
         w = air.best_window
         assessment = assess_indoor(req, air.naqi.category, f"{w.start:%H:%M}-{w.end:%H:%M}" if w else None)
@@ -207,6 +218,7 @@ class PlannerService:
         )
 
     async def commute(self, req: CommuteRequest) -> CommuteResponse:
+        """Compare modes and departure times for a trip, explained."""
         air = await self._air_for(req)
         plan = optimize_commute(req, air.forecast, air.current.pm2_5 or air.naqi.sub_indices[0].concentration)
         verified = {"air": air_facts(air), "commute": plan.model_dump(exclude={"factors"})}
@@ -222,6 +234,7 @@ class PlannerService:
         )
 
     async def civic(self, req: CivicRequest) -> CivicResponse:
+        """Draft a note to neighbours or the ward office."""
         air = await self._air_for(req)
         verified = {"air": air_facts(air), "best_window": window_text(air)}
         user_input = {"locality": req.locality, "observation": req.observation}

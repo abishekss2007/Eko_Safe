@@ -15,6 +15,7 @@ class TTLCache[K: Hashable, V]:
         self._data: OrderedDict[K, tuple[float, V]] = OrderedDict()
 
     def get(self, key: K) -> V | None:
+        """Return a live value, dropping it if it has expired."""
         item = self._data.get(key)
         if item is None:
             return None
@@ -26,6 +27,7 @@ class TTLCache[K: Hashable, V]:
         return value
 
     def set(self, key: K, value: V) -> None:
+        """Store a value, evicting the oldest entry when full."""
         if self._ttl <= 0:
             return
         self._data[key] = (self._clock() + self._ttl, value)

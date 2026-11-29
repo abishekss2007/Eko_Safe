@@ -8,12 +8,16 @@ from app.data import Pollutant
 
 
 class Location(BaseModel):
+    """Coordinates and time zone of a report."""
+
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
     timezone: str | None = Field(default=None, max_length=64)
 
 
 class CurrentConditions(BaseModel):
+    """The latest pollutant and weather readings."""
+
     time: datetime = Field(description="Local time of the reading.")
     pm2_5: float | None = Field(description="ug/m3")
     pm10: float | None = Field(description="ug/m3")
@@ -24,12 +28,16 @@ class CurrentConditions(BaseModel):
 
 
 class SubIndex(BaseModel):
+    """The NAQI sub-index for one pollutant."""
+
     pollutant: Pollutant
     concentration: float = Field(description="Averaged concentration used, ug/m3")
     index: int
 
 
 class NaqiResult(BaseModel):
+    """The overall NAQI, its category and the pollutant that drives it."""
+
     value: int = Field(ge=0, le=500)
     category: str
     color: str
@@ -40,6 +48,8 @@ class NaqiResult(BaseModel):
 
 
 class InversionCheck(BaseModel):
+    """One inversion condition with its reading, threshold and outcome."""
+
     name: str
     value: float | None
     threshold: float
@@ -47,16 +57,22 @@ class InversionCheck(BaseModel):
 
 
 class InversionResult(BaseModel):
+    """Whether a temperature inversion is likely, with each check shown."""
+
     detected: bool
     checks: list[InversionCheck]
 
 
 class HourlyPoint(BaseModel):
+    """Forecast PM2.5 for one hour."""
+
     time: datetime
     pm2_5: float | None
 
 
 class BestWindow(BaseModel):
+    """The cleanest stretch of the day for going outside."""
+
     start: datetime
     end: datetime
     mean_pm2_5: float
@@ -65,6 +81,8 @@ class BestWindow(BaseModel):
 
 
 class WeatherHour(BaseModel):
+    """Weather for one forecast hour."""
+
     time: datetime = Field(description="Local time.")
     temperature_c: float | None
     weather_code: int | None = Field(description="WMO weather interpretation code.")
@@ -73,6 +91,8 @@ class WeatherHour(BaseModel):
 
 
 class WeatherDay(BaseModel):
+    """Weather summary for one forecast day."""
+
     date: date
     weather_code: int | None = Field(description="WMO weather interpretation code.")
     temp_max_c: float | None
@@ -107,6 +127,8 @@ class AirReport(BaseModel):
 
 
 class GeocodeResult(BaseModel):
+    """One place returned by the place search."""
+
     name: str
     area: str | None = Field(default=None, description="City or district a locality belongs to.")
     admin1: str | None = None

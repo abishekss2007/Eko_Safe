@@ -40,6 +40,7 @@ class SpaStaticFiles(StaticFiles):
     """Serve index.html for client-side routes such as /login, /signup and /app."""
 
     async def get_response(self, path: str, scope: Scope) -> Response:
+        """Serve the file, or fall back to index.html for client-side routes."""
         try:
             response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:

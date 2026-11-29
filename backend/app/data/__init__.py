@@ -24,6 +24,8 @@ class _Frozen(BaseModel):
 
 
 class NaqiCategory(_Frozen):
+    """One CPCB NAQI band: its index range, display colour and health message."""
+
     name: str
     aqi_low: int
     aqi_high: int
@@ -32,6 +34,8 @@ class NaqiCategory(_Frozen):
 
 
 class NaqiAssumptions(_Frozen):
+    """CPCB NAQI breakpoints, index bands and categories used to compute the index."""
+
     source: str
     min_hours_for_24h_average: int
     categories: tuple[NaqiCategory, ...]
@@ -40,6 +44,8 @@ class NaqiAssumptions(_Frozen):
 
 
 class InversionAssumptions(_Frozen):
+    """Thresholds that flag a likely winter temperature inversion trapping smog."""
+
     source: str
     max_temperature_c: float
     max_wind_kmh: float
@@ -47,6 +53,8 @@ class InversionAssumptions(_Frozen):
 
 
 class WindowAssumptions(_Frozen):
+    """Bounds for searching the cleanest outdoor window in the forecast."""
+
     source: str
     earliest_start_hour: int
     latest_end_hour: int
@@ -55,6 +63,8 @@ class WindowAssumptions(_Frozen):
 
 
 class RiskAssumptions(_Frozen):
+    """Risk levels and the rules that raise them for vulnerable people."""
+
     source: str
     levels: tuple[RiskLevel, ...]
     general_public_by_category: dict[str, RiskLevel]
@@ -66,18 +76,24 @@ class RiskAssumptions(_Frozen):
 
 
 class RedFlagAssumptions(_Frozen):
+    """Symptoms that need urgent medical help, in general and per condition."""
+
     source: str
     general: tuple[str, ...]
     by_condition: dict[str, tuple[str, ...]]
 
 
 class EmergencyNumbers(_Frozen):
+    """Indian emergency phone numbers shown in SOS."""
+
     source: str
     ambulance: str
     national_emergency: str
 
 
 class SimulationAssumptions(_Frozen):
+    """The fixed severe-smog scenario used by the simulate switch and the demo."""
+
     source: str
     pm2_5: float
     pm10: float
@@ -89,6 +105,8 @@ class SimulationAssumptions(_Frozen):
 
 
 class IndoorFix(_Frozen):
+    """One indoor clean-air fix with its cost tier, impact and trigger."""
+
     id: str
     title: str
     cost_tier: CostTier
@@ -97,6 +115,8 @@ class IndoorFix(_Frozen):
 
 
 class IndoorAssumptions(_Frozen):
+    """Purifier sizing targets and the catalogue of indoor fixes."""
+
     source: str
     target_ach: float
     filter_replace_months: int
@@ -104,6 +124,8 @@ class IndoorAssumptions(_Frozen):
 
 
 class ModeFactors(_Frozen):
+    """Speed, breathing rate, in-vehicle exposure factor and CO2 per km for one travel mode."""
+
     label: str
     speed_kmh: float
     breathing_m3h: float
@@ -113,6 +135,8 @@ class ModeFactors(_Frozen):
 
 
 class CommuteAssumptions(_Frozen):
+    """Commute exposure and emission factors, with their sources."""
+
     source: str
     breathing_rate_source: str
     microenvironment_source: str
@@ -124,6 +148,8 @@ class CommuteAssumptions(_Frozen):
 
 
 class DailyPlanAssumptions(_Frozen):
+    """NAQI categories that switch the daily plan to limit, stay in or run a purifier."""
+
     source: str
     stay_in_categories: frozenset[str]
     limit_categories: frozenset[str]
@@ -131,6 +157,8 @@ class DailyPlanAssumptions(_Frozen):
 
 
 class LifestyleAssumptions(_Frozen):
+    """Defaults used to estimate the impact of lifestyle routine suggestions."""
+
     source: str
     trips_per_day: int
     diesel_co2_kg_per_litre: float
@@ -141,6 +169,8 @@ class LifestyleAssumptions(_Frozen):
 
 
 class CommunityAction(_Frozen):
+    """A pledge a community member can make, optionally as a mode switch."""
+
     id: str
     title: str
     from_mode: Mode | None = None
@@ -148,6 +178,8 @@ class CommunityAction(_Frozen):
 
 
 class CommunityAssumptions(_Frozen):
+    """Community limits and the catalogue of pledge actions."""
+
     source: str
     assumed_trip_km: float
     max_communities_per_user: int
@@ -155,6 +187,8 @@ class CommunityAssumptions(_Frozen):
 
 
 class Assumptions(_Frozen):
+    """Every sourced constant the engines use, loaded from assumptions.json."""
+
     naqi: NaqiAssumptions
     inversion: InversionAssumptions
     outdoor_window: WindowAssumptions

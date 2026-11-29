@@ -24,6 +24,7 @@ Communities = Annotated[CommunityService, Depends(get_community_service)]
 
 
 async def member(user: OptionalUser) -> User:
+    """Require a signed-in user for community actions."""
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Log in or sign up to join or start a community.")
     return user
@@ -65,6 +66,7 @@ async def create_community(
 @router.post("/join", response_model=CommunitySummary, dependencies=[SameOrigin])
 @limiter.limit(_auth_limit)  # tight, so invite codes cannot be guessed
 async def join_community(request: Request, body: JoinRequest, user: Member, service: Communities) -> CommunitySummary:
+    """Join a community by its invite code."""
     try:
         return await service.join(user.id, body.code)
     except CommunityError as exc:

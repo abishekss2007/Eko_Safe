@@ -19,6 +19,8 @@ def _plain_text(value: str) -> str:
 
 
 class FamilyMember(BaseModel):
+    """One family member as saved to an account."""
+
     model_config = ConfigDict(extra="forbid")
 
     id: str = Field(pattern=r"^[A-Za-z0-9-]{1,40}$", description="Client-made id, e.g. a UUID.")
@@ -36,6 +38,8 @@ class FamilyMember(BaseModel):
 
 
 class Household(BaseModel):
+    """A family and its doctor and hospital phone numbers."""
+
     model_config = ConfigDict(extra="forbid")
 
     members: list[FamilyMember] = Field(default_factory=list, max_length=MAX_MEMBERS)

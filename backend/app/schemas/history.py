@@ -35,6 +35,8 @@ class PeriodRecord(BaseModel):
 
 
 class PeriodRecords(BaseModel):
+    """Extremes over the chosen period."""
+
     hottest: PeriodRecord | None = Field(description="Highest hourly temperature, C.")
     coldest: PeriodRecord | None = Field(description="Lowest hourly temperature, C.")
     wettest: PeriodRecord | None = Field(description="Most rain in one day, mm. None if it stayed dry.")
@@ -47,6 +49,8 @@ class PeriodRecords(BaseModel):
 
 
 class YearRecord(BaseModel):
+    """One record value and the date it was set."""
+
     value: float
     date: date
 
@@ -76,6 +80,8 @@ class LongTermRecords(BaseModel):
 
 
 class HistoryReport(BaseModel):
+    """Yesterday, recent days, period records and all-time records for a place."""
+
     location: Location
     days: int
     yesterday: DaySummary | None
@@ -90,6 +96,8 @@ class HistoryReport(BaseModel):
 
 
 class HourPoint(BaseModel):
+    """Weather and PM2.5 for one past hour."""
+
     time: datetime = Field(description="Local time.")
     temperature_c: float | None
     precipitation_mm: float | None

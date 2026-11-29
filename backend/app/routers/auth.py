@@ -16,6 +16,7 @@ COOKIE = "saanssafe_session"
 
 
 def get_auth_service(request: Request) -> AuthService:
+    """Return the shared AuthService created at startup."""
     service: AuthService = request.app.state.auth_service
     return service
 
@@ -105,6 +106,7 @@ async def login(request: Request, response: Response, body: LoginRequest, auth: 
 
 @router.post("/logout", status_code=204, dependencies=[SameOrigin])
 async def logout(request: Request, response: Response, auth: Auth) -> Response:
+    """End the current session and clear its cookie."""
     token = request.cookies.get(COOKIE)
     if token:
         await auth.end_session(token)
@@ -117,6 +119,7 @@ async def logout(request: Request, response: Response, auth: Auth) -> Response:
 
 @router.get("/me", response_model=User)
 async def me(user: OptionalUser) -> User:
+    """Return the signed-in user, or 401 for a guest."""
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not signed in.")
     return user

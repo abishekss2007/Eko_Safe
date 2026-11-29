@@ -15,6 +15,8 @@ def _normalize_email(value: str) -> str:
 
 
 class LoginRequest(BaseModel):
+    """Email and password for logging in."""
+
     model_config = ConfigDict(extra="forbid")
 
     email: str = Field(max_length=254)
@@ -24,6 +26,8 @@ class LoginRequest(BaseModel):
 
 
 class SignupRequest(BaseModel):
+    """Name, email and password for a new account."""
+
     model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=60)
@@ -49,6 +53,8 @@ class SignupRequest(BaseModel):
 
 
 class User(BaseModel):
+    """Public profile of a signed-in user."""
+
     id: int
     name: str
     email: str

@@ -35,6 +35,7 @@ class SlidingWindow:
         return len(self._recent(key)) >= self._limit
 
     def hit(self, key: str = "") -> None:
+        """Record one event for key."""
         self._recent(key)
         self._events.setdefault(key, deque()).append(self._clock())
         if len(self._events) > 10_000:  # bound memory under a flood of distinct keys
@@ -49,6 +50,7 @@ class SlidingWindow:
         return True
 
     def clear(self, key: str) -> None:
+        """Forget every event for key."""
         self._events.pop(key, None)
 
 
@@ -64,11 +66,14 @@ class LoginGuard:
         self._exempt = exempt
 
     def locked(self, email: str) -> bool:
+        """True while this email is locked out after too many failures."""
         return email not in self._exempt and self._failures.full(email)
 
     def failed(self, email: str) -> None:
+        """Record a failed login for this email."""
         if email not in self._exempt:
             self._failures.hit(email)
 
     def succeeded(self, email: str) -> None:
+        """Reset the failure count after a successful login."""
         self._failures.clear(email)

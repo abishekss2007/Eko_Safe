@@ -35,6 +35,8 @@ SuggestionKind = Literal["routine", "indoor", "sustainable"]
 
 
 class Suggestion(BaseModel):
+    """One routine suggestion with its timing and estimated impact."""
+
     id: str
     kind: SuggestionKind
     title: str
@@ -55,15 +57,21 @@ class RoutinePlan(BaseModel):
 
 
 class RoutineRequest(_Located):
+    """Request for a low-emission routine at a place."""
+
     lifestyle: Lifestyle = Field(default_factory=Lifestyle)
 
 
 class RoutineNarrative(BaseModel):
+    """Gemini's explanation of a routine, checked against verified numbers."""
+
     headline: str = Field(description="One sentence: today's routine for this family and its biggest impact")
     explanations: list[str] = Field(description="One short sentence per suggestion, same order, on its direct impact")
 
 
 class RoutineResponse(BaseModel):
+    """A routine with the air report and its explanation."""
+
     air: AirReport
     routine: RoutinePlan
     narrative: RoutineNarrative
@@ -74,6 +82,8 @@ class RoutineResponse(BaseModel):
 
 
 class ChatTurn(BaseModel):
+    """One earlier message in an assistant conversation."""
+
     model_config = ConfigDict(extra="forbid")
 
     role: Literal["user", "assistant"]
@@ -86,6 +96,8 @@ class ChatTurn(BaseModel):
 
 
 class AssistantRequest(_Located):
+    """A question to the assistant with optional lifestyle and family context."""
+
     message: str = Field(min_length=1, max_length=500)
     history: list[ChatTurn] = Field(default_factory=list, max_length=8)
     lifestyle: Lifestyle | None = None
@@ -99,17 +111,23 @@ class AssistantRequest(_Located):
 
 
 class AssistantAction(BaseModel):
+    """A concrete action the assistant recommends."""
+
     title: str = Field(description="A short, specific action")
     impact: str = Field(description="One sentence on its direct effect on exposure or emissions, with verified numbers")
 
 
 class AssistantReply(BaseModel):
+    """The assistant's grounded answer, actions and follow-up questions."""
+
     answer: str = Field(description="2-5 sentence answer to the question, grounded in the verified data")
     actions: list[AssistantAction] = Field(description="0-4 actions, most useful first")
     follow_ups: list[str] = Field(description="2-3 short follow-up questions the family might ask next")
 
 
 class AssistantResponse(BaseModel):
+    """The assistant's reply with where it came from and the air it used."""
+
     reply: AssistantReply
     source: NarrativeSource
     topic: str = Field(description="What the rules matched: routine, indoor, commute, sustainable, health, community.")

@@ -9,6 +9,7 @@ router = APIRouter(prefix="/api", tags=["meta"])
 
 @router.get("/health")
 async def health(request: Request) -> dict[str, Any]:
+    """Report liveness, the AI model chain and its last success or error (never the key)."""
     narrator = request.app.state.narrator
     model = narrator.model
     ai: dict[str, Any] = {"enabled": narrator.enabled}

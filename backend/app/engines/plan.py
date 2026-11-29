@@ -9,6 +9,7 @@ INDOOR_LEVELS = frozenset({"high", "very_high", "emergency"})
 
 
 def daily_plan(air: AirReport, risk: HouseholdRisk | None) -> DailyPlan:
+    """Choose today's stance (normal, limit or stay in) and the household actions that follow from it."""
     rules = get_assumptions().daily_plan
     category = air.naqi.category
     if category in rules.stay_in_categories or (air.inversion.detected and category in rules.limit_categories):
