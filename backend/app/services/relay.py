@@ -18,10 +18,10 @@ from collections import OrderedDict
 from collections.abc import Callable
 from contextvars import ContextVar
 from dataclasses import dataclass, field
-from typing import Any
 from urllib.parse import urlencode, urlsplit
 
-Json = dict[str, Any]
+from app.json_types import JsonObject
+
 Params = dict[str, str | int | float]
 
 # Provider endpoints the browser may be asked to fetch. Nothing else is ever relayed.
@@ -68,7 +68,7 @@ class ProviderRequest:
         """The request as a canonical URL string."""
         return f"{self.url}?{urlencode(self.params)}"
 
-    def to_json(self) -> Json:
+    def to_json(self) -> JsonObject:
         """The request as JSON for the browser to fetch."""
         return {"url": self.url, "params": dict(self.params)}
 
@@ -77,7 +77,7 @@ class ProviderRequest:
 class RelayContext:
     """Per-request state: data the browser supplied, and requests it should make."""
 
-    provided: dict[str, Json] | None = None
+    provided: dict[str, JsonObject] | None = None
     needed: list[ProviderRequest] = field(default_factory=list)
     wanted: list[ProviderRequest] = field(default_factory=list)
 
@@ -106,7 +106,7 @@ class RelayHub:
         self._max_bytes_per_id = max_bytes_per_id
         self._max_total = max_total_bytes
         self._clock = clock
-        self._store: OrderedDict[str, tuple[float, int, dict[str, Json]]] = OrderedDict()
+        self._store: OrderedDict[str, tuple[float, int, dict[str, JsonObject]]] = OrderedDict()
         self._blocked_until: dict[str, float] = {}
 
     # --- providers that refuse this server -------------------------------------------------
@@ -119,7 +119,7 @@ class RelayHub:
         return self._blocked_until.get(_provider(url), 0.0) > self._clock()
 
     # --- relayed payloads --------------------------------------------------------------------
-    def get(self, relay_id: str) -> dict[str, Json] | None:
+    def get(self, relay_id: str) -> dict[str, JsonObject] | None:
         """Return the payloads stored for a relay id, if still fresh."""
         item = self._store.get(relay_id)
         if item is None or item[0] <= self._clock():
@@ -128,7 +128,7 @@ class RelayHub:
         self._store.move_to_end(relay_id)
         return item[2]
 
-    def add(self, relay_id: str | None, entries: list[tuple[ProviderRequest, Json]]) -> str:
+    def add(self, relay_id: str | None, entries: list[tuple[ProviderRequest, JsonObject]]) -> str:
         """Store payloads under `relay_id` (or a new id) and return the id."""
         stored = self.get(relay_id) if relay_id else None
         if relay_id is None or stored is None:

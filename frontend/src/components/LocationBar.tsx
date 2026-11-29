@@ -1,62 +1,15 @@
-import { CloudFog, History, LocateFixed, MapPin, Search } from "lucide-react";
+import { LocateFixed, MapPin, Search } from "lucide-react";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useDebounced } from "../hooks/useDebounced";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { searchPlaces } from "../lib/api";
 import type { GeocodeResult, Place } from "../types";
+import { MAX_RECENT, parseRecent, placeLabel, samePlace, toPlace } from "../lib/place";
 import { STORAGE_KEYS } from "../lib/storage";
+import { PlaceShortcuts } from "./PlaceShortcuts";
+import { SimulateSwitch } from "./SimulateSwitch";
 
-/** One-tap picks for India's most-searched cities. Any other place on Earth is a search away. */
-export const QUICK_PICKS: Place[] = [
-  { name: "Delhi", latitude: 28.6139, longitude: 77.209 },
-  { name: "Mumbai", latitude: 19.076, longitude: 72.8777 },
-  { name: "Kolkata", latitude: 22.5726, longitude: 88.3639 },
-  { name: "Chennai", latitude: 13.0827, longitude: 80.2707 },
-  { name: "Bengaluru", latitude: 12.9716, longitude: 77.5946 },
-  { name: "Hyderabad", latitude: 17.385, longitude: 78.4867 },
-  { name: "Ahmedabad", latitude: 23.0225, longitude: 72.5714 },
-  { name: "Pune", latitude: 18.5204, longitude: 73.8567 },
-  { name: "Jaipur", latitude: 26.9124, longitude: 75.7873 },
-  { name: "Lucknow", latitude: 26.8467, longitude: 80.9462 },
-  { name: "Patna", latitude: 25.5941, longitude: 85.1376 },
-  { name: "Chandigarh", latitude: 30.7333, longitude: 76.7794 },
-  { name: "Ghaziabad", latitude: 28.6692, longitude: 77.4538 },
-  { name: "Noida", latitude: 28.5355, longitude: 77.391 },
-  { name: "Gurugram", latitude: 28.4595, longitude: 77.0266 },
-];
-
-const MAX_RECENT = 5;
 const SUGGEST_DELAY_MS = 300;
-
-/** "Connaught Place, New Delhi, Delhi, India" for the list; "Connaught Place, New Delhi" as the place name. */
-export function placeLabel(r: GeocodeResult): string {
-  return [r.name, r.area, r.admin1, r.country].filter((part, i, all) => part && all.indexOf(part) === i).join(", ");
-}
-
-/** Turn a search result into a saved place with a readable name. */
-export function toPlace(r: GeocodeResult): Place {
-  const context = r.area ?? r.admin1 ?? r.country;
-  const name = context && context !== r.name ? `${r.name}, ${context}` : r.name;
-  return { name: name.slice(0, 80), latitude: r.latitude, longitude: r.longitude };
-}
-
-function parseRecent(raw: unknown): Place[] {
-  if (!Array.isArray(raw)) return [];
-  return raw
-    .filter(
-      (p): p is Place =>
-        typeof p?.name === "string" &&
-        typeof p.latitude === "number" &&
-        typeof p.longitude === "number" &&
-        Math.abs(p.latitude) <= 90 &&
-        Math.abs(p.longitude) <= 180,
-    )
-    .slice(0, MAX_RECENT)
-    .map((p) => ({ name: p.name.slice(0, 80), latitude: p.latitude, longitude: p.longitude }));
-}
-
-const samePlace = (a: Place, b: Place) =>
-  a.name === b.name && Math.abs(a.latitude - b.latitude) < 0.01 && Math.abs(a.longitude - b.longitude) < 0.01;
 
 interface Props {
   place: Place;
@@ -255,52 +208,9 @@ export function LocationBar({ place, onPlace, simulate, onSimulate }: Props) {
         {status}
       </p>
 
-      {recent.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Recent places">
-          <History aria-hidden="true" size={16} className="text-slate-600" />
-          {recent.map((p) => (
-            <button
-              key={`${p.name},${p.latitude},${p.longitude}`}
-              type="button"
-              className="chip"
-              aria-pressed={samePlace(place, p)}
-              onClick={() => choose(p)}
-            >
-              {p.name}
-            </button>
-          ))}
-        </div>
-      )}
+      <PlaceShortcuts place={place} recent={recent} onRecent={choose} onQuickPick={onPlace} />
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Quick pick cities">
-        {QUICK_PICKS.map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            className="chip"
-            aria-pressed={place.name === p.name}
-            onClick={() => onPlace(p)}
-          >
-            {p.name}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-dashed border-red-800 bg-red-50 p-3">
-        <button
-          type="button"
-          role="switch"
-          aria-checked={simulate}
-          onClick={() => onSimulate(!simulate)}
-          className={simulate ? "btn-danger" : "btn-secondary"}
-        >
-          <CloudFog aria-hidden="true" size={18} />
-          {simulate ? "Stop simulation" : "Simulate severe winter smog"}
-        </button>
-        <p className="text-sm text-red-900">
-          Demo mode: NAQI 418 (Severe), 9 °C, 3 km/h wind. Test alerts and SOS any day of the year.
-        </p>
-      </div>
+      <SimulateSwitch simulate={simulate} onSimulate={onSimulate} />
     </div>
   );
 }

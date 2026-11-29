@@ -1,10 +1,10 @@
 """Family Health Shield: deterministic risk + Gemini explanation with a verified fallback."""
 
 from collections.abc import Callable
-from typing import Any
 
 from app.data import get_assumptions
 from app.engines.risk import assess_household
+from app.json_types import JsonObject
 from app.prompts.health_shield import build_health_shield_prompts
 from app.schemas.air import AirReport
 from app.schemas.shield import (
@@ -53,7 +53,7 @@ def fmt(value: float | None) -> str:
     return f"{value:.2f}".rstrip("0").rstrip(".")
 
 
-def verified_payload(air: AirReport, risk: HouseholdRisk, members: list[MemberInput]) -> dict[str, Any]:
+def verified_payload(air: AirReport, risk: HouseholdRisk, members: list[MemberInput]) -> JsonObject:
     """The only facts the model may use. No names, phone numbers or free text."""
     by_id = {m.member_id: m for m in members}
     window = air.best_window

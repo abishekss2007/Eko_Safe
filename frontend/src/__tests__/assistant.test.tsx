@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
 import App from "../App";
 import { AssistantChat } from "../components/AssistantChat";
-import { CommunityPanel } from "../components/CommunityPanel";
+import { CommunityPanel } from "../components/community/CommunityPanel";
 import { LifestyleForm } from "../components/LifestyleForm";
 import { RoutineCard } from "../components/RoutineCard";
 import { AuthProvider } from "../lib/auth";

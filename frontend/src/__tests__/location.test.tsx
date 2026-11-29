@@ -2,7 +2,8 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { axe } from "vitest-axe";
-import { LocationBar, QUICK_PICKS, placeLabel, toPlace } from "../components/LocationBar";
+import { LocationBar } from "../components/LocationBar";
+import { QUICK_PICKS, placeLabel, toPlace } from "../lib/place";
 import type { GeocodeResult, Place } from "../types";
 import { stubFetch } from "./fixtures";
 

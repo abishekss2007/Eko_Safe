@@ -4,7 +4,7 @@ import { AppHeader } from "./components/AppHeader";
 import { AppNav } from "./components/AppNav";
 import { AssistantChat } from "./components/AssistantChat";
 import { CivicDrafter } from "./components/CivicDrafter";
-import { CommunityPanel } from "./components/CommunityPanel";
+import { CommunityPanel } from "./components/community/CommunityPanel";
 import { CommutePlanner } from "./components/CommutePlanner";
 import { DemoBar } from "./components/DemoBar";
 import { HistoryPanel } from "./components/history/HistoryPanel";

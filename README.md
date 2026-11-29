@@ -436,8 +436,10 @@ Free Render instances sleep after 15 idle minutes, so the first request after a 
 │   │   ├── pages/               landing, sign-up and log-in
 │   │   ├── Dashboard.tsx        app shell: shared state and the seven tabs
 │   │   ├── views/               Today and Family tabs
-│   │   ├── components/          navigation, header and widgets (history/ holds the History tab)
-│   │   ├── hooks/ lib/          state, navigation, API client, i18n, theme, relay
+│   │   ├── components/          navigation, header and widgets; history/, day/ and
+│   │   │                        community/ hold those features
+│   │   ├── hooks/ lib/          state, navigation, API client, i18n, theme, relay,
+│   │   │                        places, dates and storage keys
 │   │   └── __tests__/           Vitest + Testing Library + axe
 │   ├── public/                  manifest, icons, service worker
 │   └── vercel.json              Vercel build, headers and /api proxy

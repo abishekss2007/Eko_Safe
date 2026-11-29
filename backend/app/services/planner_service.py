@@ -4,12 +4,12 @@ Each feature follows the same path: engines decide, Gemini phrases, rules text i
 """
 
 from collections.abc import Callable
-from typing import Any
 
 from app.engines.exposure import optimize_commute
 from app.engines.indoor import assess_indoor
 from app.engines.plan import daily_plan
 from app.engines.risk import assess_household
+from app.json_types import JsonObject
 from app.prompts.planner import civic_prompts, commute_prompts, daily_plan_prompts, indoor_prompts
 from app.schemas.air import AirReport
 from app.schemas.planner import (
@@ -46,7 +46,7 @@ def window_text(air: AirReport) -> str:
     return f"{w.start:%H:%M}-{w.end:%H:%M}" if w else "none today"
 
 
-def air_facts(air: AirReport) -> dict[str, Any]:
+def air_facts(air: AirReport) -> JsonObject:
     """The air numbers every prompt may use."""
     w = air.best_window
     return {

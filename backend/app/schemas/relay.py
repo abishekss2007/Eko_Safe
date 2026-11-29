@@ -1,9 +1,8 @@
 """Provider responses a visitor's browser hands back (see services/relay.py)."""
 
-from typing import Any
-
 from pydantic import BaseModel, Field, field_validator
 
+from app.json_types import JsonObject
 from app.services.relay import RELAY_URLS
 
 
@@ -12,7 +11,7 @@ class RelayedResponse(BaseModel):
 
     url: str = Field(max_length=200)
     params: dict[str, str] = Field(max_length=20)
-    data: dict[str, Any]
+    data: JsonObject
 
     @field_validator("url")
     @classmethod

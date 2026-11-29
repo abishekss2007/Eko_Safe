@@ -5,13 +5,13 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
-from typing import Any
 
 import httpx
 
 from app.config import Settings
 from app.data import Pollutant
 from app.engines.history import day_hours, long_term_records, period_records, summarize_days
+from app.json_types import JsonObject
 from app.schemas.air import Location
 from app.schemas.history import DayDetail, DaySummary, HistoryReport, LongTermRecords
 from app.services import relay
@@ -35,8 +35,6 @@ _WEATHER_FIELDS = {
 }
 _AIR_FIELDS: dict[Pollutant, str] = {"pm2_5": "pm2_5", "pm10": "pm10", "no2": "nitrogen_dioxide"}
 
-Json = dict[str, Any]
-
 
 def utc_now() -> datetime:
     """The service clock; tests replace it to pin "today"."""
@@ -46,11 +44,11 @@ def utc_now() -> datetime:
 Params = dict[str, str | int | float]
 
 
-def _times(hourly: Json) -> list[datetime]:
+def _times(hourly: JsonObject) -> list[datetime]:
     return [datetime.fromisoformat(t) for t in hourly["time"]]
 
 
-def _series(hourly: Json, field: str, length: int) -> list[float | None]:
+def _series(hourly: JsonObject, field: str, length: int) -> list[float | None]:
     values = hourly.get(field)
     return list(values) if isinstance(values, list) and len(values) == length else [None] * length
 
@@ -71,7 +69,7 @@ class Recent:
         return (utc_now + timedelta(seconds=self.offset_s)).date()
 
 
-def parse_recent(weather: Json, air: Json | None) -> Recent:
+def parse_recent(weather: JsonObject, air: JsonObject | None) -> Recent:
     """Weather must parse; unusable air data is dropped so the weather still shows."""
     try:
         offset = int(weather.get("utc_offset_seconds", 0))
@@ -111,9 +109,9 @@ def _summaries(recent: Recent, today: date, days: int) -> list[DaySummary]:
 
 
 def build_history(
-    weather: Json,
-    air: Json | None,
-    archive: Json | None,
+    weather: JsonObject,
+    air: JsonObject | None,
+    archive: JsonObject | None,
     utc_now: datetime,
     days: int,
     *,
@@ -146,7 +144,7 @@ def build_history(
     )
 
 
-def build_day(weather: Json, air: Json | None, utc_now: datetime, day: date) -> DayDetail | None:
+def build_day(weather: JsonObject, air: JsonObject | None, utc_now: datetime, day: date) -> DayDetail | None:
     """One completed past day with every hour, or None if the day is not in the data."""
     recent = parse_recent(weather, air)
     today = recent.today(utc_now)
@@ -166,7 +164,7 @@ def build_day(weather: Json, air: Json | None, utc_now: datetime, day: date) -> 
     return DayDetail(location=recent.location, summary=summary, hours=hours, sources=sources)
 
 
-def _long_term(archive: Json | None, today: date, yesterday_high: float | None) -> LongTermRecords | None:
+def _long_term(archive: JsonObject | None, today: date, yesterday_high: float | None) -> LongTermRecords | None:
     if archive is None:
         return None
     try:
@@ -204,8 +202,10 @@ class HistoryService:
         self._client = client
         self._clock = utc_clock or _module_clock
         self._archive_timeout_s = settings.archive_timeout_s
-        self._recent: TTLCache[tuple[float, float], tuple[Json, Json | None]] = TTLCache(settings.history_cache_ttl_s)
-        self._archive: TTLCache[tuple[float, float], Json] = TTLCache(settings.archive_cache_ttl_s)
+        self._recent: TTLCache[tuple[float, float], tuple[JsonObject, JsonObject | None]] = TTLCache(
+            settings.history_cache_ttl_s
+        )
+        self._archive: TTLCache[tuple[float, float], JsonObject] = TTLCache(settings.archive_cache_ttl_s)
         self._archive_failed: TTLCache[tuple[float, float], bool] = TTLCache(settings.archive_retry_s)
         self._archive_loads: dict[tuple[float, float], asyncio.Task[None]] = {}
 
@@ -223,7 +223,7 @@ class HistoryService:
         weather, air = await self._recent_payloads(lat, lon)
         return build_day(weather, air, self._clock(), day)
 
-    async def _recent_payloads(self, lat: float, lon: float) -> tuple[Json, Json | None]:
+    async def _recent_payloads(self, lat: float, lon: float) -> tuple[JsonObject, JsonObject | None]:
         key = (lat, lon)
         cached = self._recent.get(key)
         if cached is not None:
@@ -265,7 +265,7 @@ class HistoryService:
             "daily": "temperature_2m_max,temperature_2m_min",
         }
 
-    def _archive_or_start(self, key: tuple[float, float]) -> tuple[Json | None, bool]:
+    def _archive_or_start(self, key: tuple[float, float]) -> tuple[JsonObject | None, bool]:
         """The cached archive, or start loading it in the background. Returns (archive, pending)."""
         cached = self._archive.get(key)
         if cached is not None:

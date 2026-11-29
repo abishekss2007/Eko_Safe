@@ -4,7 +4,6 @@ import asyncio
 import logging
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from typing import Any
 
 import httpx
 
@@ -14,6 +13,7 @@ from app.engines.aqi import compute_naqi
 from app.engines.climate import detect_inversion
 from app.engines.weather import DAYS_AHEAD, build_outlook
 from app.engines.window import find_best_window, upcoming
+from app.json_types import JsonObject
 from app.schemas.air import AirReport, CurrentConditions, GeocodeResult, HourlyPoint, Location
 from app.services import places, relay
 from app.services.cache import TTLCache
@@ -34,8 +34,6 @@ _API_FIELDS: dict[Pollutant, str] = {"pm2_5": "pm2_5", "pm10": "pm10", "no2": "n
 TRAILING_HOURS = 24
 IST_OFFSET_S = 19800
 
-Json = dict[str, Any]
-
 
 class UpstreamError(RuntimeError):
     """An external data provider failed or returned unusable data."""
@@ -50,7 +48,7 @@ def _local_now(utc_now: datetime, offset_s: int) -> datetime:
     return (utc_now + timedelta(seconds=offset_s)).replace(tzinfo=None)
 
 
-def build_report(air: Json, weather: Json, utc_now: datetime, *, simulated: bool = False) -> AirReport:
+def build_report(air: JsonObject, weather: JsonObject, utc_now: datetime, *, simulated: bool = False) -> AirReport:
     """Turn raw Open-Meteo payloads into a verified report. Pure function, easy to test."""
     try:
         hourly = air["hourly"]
@@ -101,7 +99,7 @@ def build_report(air: Json, weather: Json, utc_now: datetime, *, simulated: bool
     )
 
 
-def simulated_payloads(latitude: float, longitude: float, utc_now: datetime) -> tuple[Json, Json]:
+def simulated_payloads(latitude: float, longitude: float, utc_now: datetime) -> tuple[JsonObject, JsonObject]:
     """Build a fixed severe-smog scenario in Indian Standard Time.
 
     The air stays at its peak for 24 hours, then clears in the afternoon so the outdoor-window finder has
@@ -165,7 +163,7 @@ def simulated_payloads(latitude: float, longitude: float, utc_now: datetime) -> 
 
 async def fetch_json(
     client: httpx.AsyncClient, url: str, params: dict[str, str | int | float], *, timeout_s: float | None = None
-) -> Json:
+) -> JsonObject:
     """GET a JSON object from a provider; any failure becomes an UpstreamError.
 
     `timeout_s` overrides the client's timeout for slow providers such as the weather archive.
@@ -214,10 +212,12 @@ class AirService:
     ) -> None:
         self._client = client
         self._clock = utc_clock
-        self._raw_cache: TTLCache[tuple[float, float], tuple[Json, Json]] = TTLCache(settings.air_cache_ttl_s)
+        self._raw_cache: TTLCache[tuple[float, float], tuple[JsonObject, JsonObject]] = TTLCache(
+            settings.air_cache_ttl_s
+        )
         self._geo_cache: TTLCache[str, list[GeocodeResult]] = TTLCache(settings.geocode_cache_ttl_s)
 
-    async def _get_json(self, url: str, params: dict[str, str | int | float]) -> Json:
+    async def _get_json(self, url: str, params: dict[str, str | int | float]) -> JsonObject:
         return await fetch_json(self._client, url, params)
 
     async def report(self, latitude: float, longitude: float, *, simulate: bool = False) -> AirReport:

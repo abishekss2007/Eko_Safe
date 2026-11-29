@@ -1,8 +1,8 @@
 """Prompts for Today's plan, the indoor planner, the commute optimizer and the civic drafter."""
 
 import json
-from typing import Any
 
+from app.json_types import JsonObject
 from app.prompts import LANGUAGE_NAMES
 from app.prompts.system_base import MASTER_SYSTEM_PROMPT
 
@@ -74,26 +74,26 @@ def _system(language: str) -> str:
     return MASTER_SYSTEM_PROMPT.format(language=LANGUAGE_NAMES.get(language, "English"))
 
 
-def _dump(data: Any) -> str:
+def _dump(data: object) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1)
 
 
-def daily_plan_prompts(verified: dict[str, Any], language: str) -> tuple[str, str]:
+def daily_plan_prompts(verified: JsonObject, language: str) -> tuple[str, str]:
     """Return the (system, user) prompts that explain today's family plan."""
     return _system(language), DAILY_PLAN_PROMPT.format(verified_json=_dump(verified))
 
 
-def indoor_prompts(verified: dict[str, Any], budget_tier: str, language: str) -> tuple[str, str]:
+def indoor_prompts(verified: JsonObject, budget_tier: str, language: str) -> tuple[str, str]:
     """Return the (system, user) prompts that explain the indoor air assessment."""
     return _system(language), INDOOR_PROMPT.format(budget_tier=budget_tier, verified_json=_dump(verified))
 
 
-def commute_prompts(verified: dict[str, Any], best_window: str, language: str) -> tuple[str, str]:
+def commute_prompts(verified: JsonObject, best_window: str, language: str) -> tuple[str, str]:
     """Return the (system, user) prompts that explain the commute comparison."""
     return _system(language), COMMUTE_PROMPT.format(best_window=best_window, verified_json=_dump(verified))
 
 
-def civic_prompts(kind: str, verified: dict[str, Any], user_input: dict[str, str], language: str) -> tuple[str, str]:
+def civic_prompts(kind: str, verified: JsonObject, user_input: dict[str, str], language: str) -> tuple[str, str]:
     """Return the (system, user) prompts that draft a civic note of the given kind."""
     prompt = CIVIC_PROMPT.format(
         task=CIVIC_PROMPTS[kind], verified_json=_dump(verified), user_input_json=_dump(user_input)

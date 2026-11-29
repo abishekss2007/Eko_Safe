@@ -1,7 +1,8 @@
 import { Bot, Clock, Leaf, MapPin, MessageCircleQuestion, Sparkles } from "lucide-react";
 import { AirDashboard } from "../components/AirDashboard";
 import { BestWindowChart } from "../components/BestWindowChart";
-import { DateStrip, DayView } from "../components/DayPicker";
+import { DateStrip } from "../components/day/DateStrip";
+import { DayView } from "../components/day/DayView";
 import { ErrorNote } from "../components/ErrorNote";
 import { ForecastSheet } from "../components/ForecastSheet";
 import { LocationBar } from "../components/LocationBar";

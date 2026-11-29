@@ -6,8 +6,8 @@ a user can find almost any place on Earth. These functions are pure, so they are
 """
 
 from math import cos, radians
-from typing import Any
 
+from app.json_types import JsonObject
 from app.schemas.air import GeocodeResult
 
 MAX_RESULTS = 10
@@ -26,11 +26,11 @@ def split_query(query: str) -> tuple[str, list[str]]:
     return head or " ".join(query.replace(",", " ").split()), [q.casefold() for q in rest if q]
 
 
-def _text(value: Any) -> str | None:
+def _text(value: object) -> str | None:
     return (value.strip()[:80] or None) if isinstance(value, str) else None
 
 
-def _coords_ok(lat: Any, lon: Any) -> bool:
+def _coords_ok(lat: object, lon: object) -> bool:
     return (
         isinstance(lat, int | float)
         and isinstance(lon, int | float)
@@ -40,7 +40,7 @@ def _coords_ok(lat: Any, lon: Any) -> bool:
     )
 
 
-def from_open_meteo(data: dict[str, Any]) -> list[GeocodeResult]:
+def from_open_meteo(data: JsonObject) -> list[GeocodeResult]:
     """Open-Meteo (GeoNames) results."""
     results: list[GeocodeResult] = []
     for item in data.get("results") or []:
@@ -73,7 +73,7 @@ def partition(results: list[GeocodeResult], qualifiers: list[str]) -> tuple[list
     return hits, rest
 
 
-def from_photon(data: dict[str, Any]) -> list[GeocodeResult]:
+def from_photon(data: JsonObject) -> list[GeocodeResult]:
     """Photon GeoJSON features (coordinates are [lon, lat])."""
     results: list[GeocodeResult] = []
     for feature in data.get("features") or []:

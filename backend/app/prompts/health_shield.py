@@ -1,8 +1,8 @@
 """Family Health Shield prompt: few-shot conditioned, XML-delimited, schema-locked."""
 
 import json
-from typing import Any
 
+from app.json_types import JsonObject
 from app.prompts import LANGUAGE_NAMES
 from app.prompts.system_base import MASTER_SYSTEM_PROMPT
 
@@ -36,7 +36,7 @@ Good output style:
 
 
 def build_health_shield_prompts(
-    verified: dict[str, Any], care_notes: list[dict[str, str]], language: str
+    verified: JsonObject, care_notes: list[dict[str, str]], language: str
 ) -> tuple[str, str]:
     """Return (system_instruction, user_prompt). Inputs must already be sanitized."""
     system = MASTER_SYSTEM_PROMPT.format(language=LANGUAGE_NAMES.get(language, "English"))

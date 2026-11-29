@@ -3,7 +3,6 @@
 import re
 import unicodedata
 from collections.abc import Iterable
-from typing import Any
 
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 _NAMED_TOKENS = re.compile(r"PM\s*2\.5|PM\s*10|NO\s*2|CO\s*2|m\s*3|Member_\d+|NAQI|AQI", re.IGNORECASE)
@@ -27,11 +26,11 @@ def extract_numbers(text: str) -> list[float]:
     return [float(n) for n in _NUMBER.findall(cleaned)]
 
 
-def allowed_numbers(verified: Any) -> set[float]:
+def allowed_numbers(verified: object) -> set[float]:
     """Every number that appears anywhere in the verified payload, including inside strings."""
     found: set[float] = set(ALWAYS_ALLOWED)
 
-    def walk(node: Any) -> None:
+    def walk(node: object) -> None:
         if isinstance(node, bool) or node is None:
             return
         if isinstance(node, int | float):

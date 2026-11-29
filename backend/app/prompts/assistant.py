@@ -1,8 +1,8 @@
 """Prompts for the lifestyle routine, the AI assistant chat and the community bulletin."""
 
 import json
-from typing import Any
 
+from app.json_types import JsonObject
 from app.prompts import LANGUAGE_NAMES
 from app.prompts.system_base import MASTER_SYSTEM_PROMPT
 
@@ -63,18 +63,16 @@ def _system(language: str) -> str:
     return MASTER_SYSTEM_PROMPT.format(language=LANGUAGE_NAMES.get(language, "English"))
 
 
-def _dump(data: Any) -> str:
+def _dump(data: object) -> str:
     return json.dumps(data, ensure_ascii=False, indent=1, default=str)
 
 
-def routine_prompts(verified: dict[str, Any], language: str) -> tuple[str, str]:
+def routine_prompts(verified: JsonObject, language: str) -> tuple[str, str]:
     """Return the (system, user) prompts that explain a lifestyle routine."""
     return _system(language), ROUTINE_PROMPT.format(verified_json=_dump(verified))
 
 
-def assistant_prompts(
-    verified: dict[str, Any], user_input: dict[str, Any], topic: str, language: str
-) -> tuple[str, str]:
+def assistant_prompts(verified: JsonObject, user_input: JsonObject, topic: str, language: str) -> tuple[str, str]:
     """Return the (system, user) prompts for one assistant chat turn."""
     prompt = ASSISTANT_PROMPT.format(
         language=LANGUAGE_NAMES.get(language, "English"),
@@ -85,6 +83,6 @@ def assistant_prompts(
     return _system(language), prompt
 
 
-def bulletin_prompts(verified: dict[str, Any], language: str) -> tuple[str, str]:
+def bulletin_prompts(verified: JsonObject, language: str) -> tuple[str, str]:
     """Return the (system, user) prompts for a community's daily bulletin."""
     return _system(language), BULLETIN_PROMPT.format(verified_json=_dump(verified))

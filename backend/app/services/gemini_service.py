@@ -16,6 +16,7 @@ from typing import Any, Protocol
 from pydantic import BaseModel
 
 from app.config import Settings
+from app.json_types import JsonObject
 
 logger = logging.getLogger("ekosafe.gemini")
 
@@ -45,7 +46,7 @@ class GeminiStatus:
     last_error: str | None = None
     last_error_at: float | None = None
 
-    def to_json(self) -> dict[str, Any]:
+    def to_json(self) -> JsonObject:
         """Return the status as JSON for /api/health."""
         return {
             "last_ok_model": self.last_ok_model,

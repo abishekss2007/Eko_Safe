@@ -5,12 +5,12 @@ built from the same engine output is used when Gemini is off, busy or ungrounded
 """
 
 import re
-from typing import Any
 
 from app.data import get_assumptions
 from app.engines.lifestyle import lifestyle_routine
 from app.engines.plan import daily_plan
 from app.engines.risk import assess_household
+from app.json_types import JsonObject
 from app.prompts.assistant import assistant_prompts, routine_prompts
 from app.schemas.air import AirReport
 from app.schemas.assistant import (
@@ -133,7 +133,7 @@ def rules_reply(topic: str, air: AirReport, plan: DailyPlan, routine: RoutinePla
     return AssistantReply(answer=answer, actions=actions, follow_ups=FOLLOW_UPS[topic])
 
 
-def catalogue() -> dict[str, Any]:
+def catalogue() -> JsonObject:
     """Cited options the assistant may mention (titles and emission factors only)."""
     rules = get_assumptions()
     return {
@@ -179,7 +179,7 @@ class AssistantService:
         life = req.lifestyle or Lifestyle()
         routine = lifestyle_routine(air, life)
         topic = classify(req.message)
-        verified: dict[str, Any] = {
+        verified: JsonObject = {
             "place": req.place_name or None,
             "air": air_facts(air),
             "plan": plan.model_dump(),

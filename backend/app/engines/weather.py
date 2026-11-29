@@ -3,6 +3,7 @@
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from app.json_types import JsonObject
 from app.schemas.air import WeatherDay, WeatherHour, WeatherOutlook
 
 HOURS_AHEAD = 24
@@ -59,7 +60,7 @@ def _code(values: Any, i: int) -> int | None:
     return None if v is None else int(v)
 
 
-def build_outlook(weather: dict[str, Any], now: datetime) -> WeatherOutlook | None:
+def build_outlook(weather: JsonObject, now: datetime) -> WeatherOutlook | None:
     """The sky now, today's high and low, the next 24 hours and the next 7 days.
 
     `now` is local time at the place (Open-Meteo returns local times with timezone=auto).

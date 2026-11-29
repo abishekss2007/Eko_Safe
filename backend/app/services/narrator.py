@@ -9,7 +9,6 @@ import asyncio
 import hashlib
 import logging
 from collections.abc import Callable
-from typing import Any
 
 from pydantic import BaseModel
 
@@ -22,7 +21,7 @@ from app.services.guards import SlidingWindow
 logger = logging.getLogger(__name__)
 
 
-def collect_texts(value: Any) -> list[str]:
+def collect_texts(value: object) -> list[str]:
     """Every string inside a (dumped) model, depth first."""
     if isinstance(value, BaseModel):
         return collect_texts(value.model_dump())
@@ -35,7 +34,7 @@ def collect_texts(value: Any) -> list[str]:
     return []
 
 
-def grounding_problem(output: BaseModel, verified: Any) -> str | None:
+def grounding_problem(output: BaseModel, verified: object) -> str | None:
     """Describe numbers in the output that are not in the verified data, or None."""
     texts = collect_texts(output)
     bad = ungrounded_numbers(texts, allowed_numbers(verified))
@@ -93,7 +92,7 @@ class Narrator:
         schema: type[T],
         system: str,
         prompt: str,
-        verified: Any,
+        verified: object,
         check: Callable[[T], str | None] | None = None,
     ) -> T | None:
         """Validated model output, or None so the caller falls back to rules.
